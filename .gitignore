@@ -1,0 +1,29 @@
+# ---- 依赖与构建产物 ----
+node_modules/
+dist/
+
+# ---- 运行时 / 生成产物（含用户工程备份、报告、缓存，不入库）----
+tmp/
+data/tmp/
+data/backups/
+data/ai-matrix/
+*.log
+*.bak.*
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- 密钥与本地配置 ----
+.env
+.env.*
+!.env.example
+
+# ---- 本地样本工程（约 200MB，含第三方/本地工程副本，不随仓库发布）----
+_test/*
+!_test/README.md
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

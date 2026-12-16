@@ -1,0 +1,31 @@
+{
+  "name": "jlc-eda-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "嘉立创 EDA 专业版 .eprj3 审图排雷 + ECO 修复 + BOM 降本",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:tests": "tsc -p tests/tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
+    "probe": "tsx src/eda-bridge/probe.ts",
+    "inspect": "tsx src/cli/inspect.ts",
+    "eco": "tsx src/cli/eco.ts",
+    "copilot": "tsx src/cli/copilot.ts",
+    "ai:check": "tsx src/cli/copilot.ts --project _test/protocol-fixture/示例工程_快速入门.eprj3 --ai-check --no-cache",
+    "ai:matrix": "tsx scripts/ai-matrix.ts",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "dict:verify": "tsx scripts/verify-dictionary.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "fixtures:inject": "tsx src/cli/inject-faults.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,748 @@
+{
+  "schemaVersion": 1,
+  "source": "official-verified: LIB_Device.getByLcscIds (lceda-pro 4.1.128)",
+  "updatedAt": "2026-12-15",
+  "currency": "CNY",
+  "disclaimer": "所有条目已通过本机官方客户端 LIB_Device.getByLcscIds 逐颗核验（verified=true 表示器件名称/封装/规格/基础库属性与官方客户端一致）；price 仍为千片参考单价（接口未返回价格），下单前请在立创商城/嘉立创 SMT 页面确认价格与库存。",
+  "assumptions": {
+    "smtChangeoverFeePerPart": 3,
+    "changeoverFeeNote": "嘉立创 SMT 扩展库换料费按每颗唯一扩展物料 ¥3 估算（实际以官方当次报价为准）",
+    "priceBasis": "1k 片参考单价（人民币，含税，仅用于估算对比）"
+  },
+  "parts": [
+    {
+      "lcsc": "C25744",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "10k",
+      "spec": {
+        "ohm": 10000,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 10kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C11702",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "1k",
+      "spec": {
+        "ohm": 1000,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 1kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25076",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "100",
+      "spec": {
+        "ohm": 100,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 100Ω 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25879",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "2.2k",
+      "spec": {
+        "ohm": 2200,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 2.2kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25900",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "4.7k",
+      "spec": {
+        "ohm": 4700,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 4.7kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25905",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "5.1k",
+      "spec": {
+        "ohm": 5100,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 5.1kΩ 1% 厚膜电阻（Type-C CC 下拉常用）"
+    },
+    {
+      "lcsc": "C25741",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "100k",
+      "spec": {
+        "ohm": 100000,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 100kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25768",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "22k",
+      "spec": {
+        "ohm": 22000,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 22kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25804",
+      "kind": "resistor",
+      "package": "0603",
+      "value": "10k",
+      "spec": {
+        "ohm": 10000,
+        "tolerance": "1%",
+        "powerW": 0.1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0031,
+      "description": "0603 10kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C23162",
+      "kind": "resistor",
+      "package": "0603",
+      "value": "4.7k",
+      "spec": {
+        "ohm": 4700,
+        "tolerance": "1%",
+        "powerW": 0.1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0031,
+      "description": "0603 4.7kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C307331",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "100nF",
+      "spec": {
+        "capacitanceF": 1.0000000000000001e-7,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0032,
+      "description": "0402 100nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C52923",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "1uF",
+      "spec": {
+        "capacitanceF": 0.000001,
+        "voltageV": 25,
+        "dielectric": "X5R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0045,
+      "description": "0402 1uF 25V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C14663",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "100nF",
+      "spec": {
+        "capacitanceF": 1.0000000000000001e-7,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0041,
+      "description": "0603 100nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C15849",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "1uF",
+      "spec": {
+        "capacitanceF": 0.000001,
+        "voltageV": 50,
+        "dielectric": "X5R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0056,
+      "description": "0603 1uF 50V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C96446",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "10uF",
+      "spec": {
+        "capacitanceF": 0.000009999999999999999,
+        "voltageV": 25,
+        "dielectric": "X5R",
+        "tolerance": "20%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.012,
+      "description": "0603 10uF 25V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C6186",
+      "kind": "ic",
+      "package": "SOT-223",
+      "value": "AMS1117-3.3",
+      "spec": {
+        "function": "LDO",
+        "vout": 3.3,
+        "ioutA": 1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.28,
+      "description": "AMS1117-3.3 1A 低压差线性稳压器 SOT-223"
+    },
+    {
+      "lcsc": "C8678",
+      "kind": "diode",
+      "package": "SMA",
+      "value": "SS34",
+      "spec": {
+        "type": "Schottky",
+        "vr": 40,
+        "ifA": 3
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.06,
+      "description": "SS34 40V 3A 肖特基二极管 SMA(DO-214AC)"
+    },
+    {
+      "lcsc": "C25104",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "330",
+      "spec": {
+        "ohm": 330,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 330Ω 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25117",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "470",
+      "spec": {
+        "ohm": 470,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0024,
+      "description": "0402 470Ω 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C26083",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "1M",
+      "spec": {
+        "ohm": 1000000,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0026,
+      "description": "0402 1MΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C17168",
+      "kind": "resistor",
+      "package": "0402",
+      "value": "0",
+      "spec": {
+        "ohm": 0,
+        "tolerance": "1%",
+        "powerW": 0.0625
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0022,
+      "description": "0402 0Ω 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C21190",
+      "kind": "resistor",
+      "package": "0603",
+      "value": "1k",
+      "spec": {
+        "ohm": 1000,
+        "tolerance": "1%",
+        "powerW": 0.1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0031,
+      "description": "0603 1kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C23186",
+      "kind": "resistor",
+      "package": "0603",
+      "value": "5.1k",
+      "spec": {
+        "ohm": 5100,
+        "tolerance": "1%",
+        "powerW": 0.1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0031,
+      "description": "0603 5.1kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C25803",
+      "kind": "resistor",
+      "package": "0603",
+      "value": "100k",
+      "spec": {
+        "ohm": 100000,
+        "tolerance": "1%",
+        "powerW": 0.1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0031,
+      "description": "0603 100kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C17513",
+      "kind": "resistor",
+      "package": "0805",
+      "value": "1k",
+      "spec": {
+        "ohm": 1000,
+        "tolerance": "1%",
+        "powerW": 0.125
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.004,
+      "description": "0805 1kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C17673",
+      "kind": "resistor",
+      "package": "0805",
+      "value": "4.7k",
+      "spec": {
+        "ohm": 4700,
+        "tolerance": "1%",
+        "powerW": 0.125
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.004,
+      "description": "0805 4.7kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C17414",
+      "kind": "resistor",
+      "package": "0805",
+      "value": "10k",
+      "spec": {
+        "ohm": 10000,
+        "tolerance": "1%",
+        "powerW": 0.125
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.004,
+      "description": "0805 10kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C149504",
+      "kind": "resistor",
+      "package": "0805",
+      "value": "100k",
+      "spec": {
+        "ohm": 100000,
+        "tolerance": "1%",
+        "powerW": 0.125
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.004,
+      "description": "0805 100kΩ 1% 厚膜电阻"
+    },
+    {
+      "lcsc": "C15195",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "10nF",
+      "spec": {
+        "capacitanceF": 1e-8,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0032,
+      "description": "0402 10nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C1523",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "1nF",
+      "spec": {
+        "capacitanceF": 1e-9,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0032,
+      "description": "0402 1nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C32949",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "10pF",
+      "spec": {
+        "capacitanceF": 1e-11,
+        "voltageV": 50,
+        "dielectric": "C0G",
+        "tolerance": "5%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0032,
+      "description": "0402 10pF 50V C0G 贴片电容"
+    },
+    {
+      "lcsc": "C1555",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "22pF",
+      "spec": {
+        "capacitanceF": 2.1999999999999998e-11,
+        "voltageV": 50,
+        "dielectric": "C0G",
+        "tolerance": "5%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0032,
+      "description": "0402 22pF 50V C0G 贴片电容"
+    },
+    {
+      "lcsc": "C23733",
+      "kind": "capacitor",
+      "package": "0402",
+      "value": "4.7uF",
+      "spec": {
+        "capacitanceF": 0.0000047,
+        "voltageV": 10,
+        "dielectric": "X5R",
+        "tolerance": "20%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.006,
+      "description": "0402 4.7uF 10V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C19666",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "4.7uF",
+      "spec": {
+        "capacitanceF": 0.0000047,
+        "voltageV": 16,
+        "dielectric": "X5R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.007,
+      "description": "0603 4.7uF 16V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C57112",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "10nF",
+      "spec": {
+        "capacitanceF": 1e-8,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0041,
+      "description": "0603 10nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C59461",
+      "kind": "capacitor",
+      "package": "0603",
+      "value": "22uF",
+      "spec": {
+        "capacitanceF": 0.000022,
+        "voltageV": 6.3,
+        "dielectric": "X5R",
+        "tolerance": "20%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.02,
+      "description": "0603 22uF 6.3V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C49678",
+      "kind": "capacitor",
+      "package": "0805",
+      "value": "100nF",
+      "spec": {
+        "capacitanceF": 1.0000000000000001e-7,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.0045,
+      "description": "0805 100nF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C28323",
+      "kind": "capacitor",
+      "package": "0805",
+      "value": "1uF",
+      "spec": {
+        "capacitanceF": 0.000001,
+        "voltageV": 50,
+        "dielectric": "X7R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.006,
+      "description": "0805 1uF 50V X7R 贴片电容"
+    },
+    {
+      "lcsc": "C440198",
+      "kind": "capacitor",
+      "package": "0805",
+      "value": "10uF",
+      "spec": {
+        "capacitanceF": 0.000009999999999999999,
+        "voltageV": 50,
+        "dielectric": "X5R",
+        "tolerance": "10%"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.012,
+      "description": "0805 10uF 50V X5R 贴片电容"
+    },
+    {
+      "lcsc": "C2286",
+      "kind": "diode",
+      "package": "0603",
+      "value": "KT-0603R",
+      "aliases": [
+        "RED",
+        "红",
+        "红色"
+      ],
+      "spec": {
+        "type": "LED",
+        "color": "red"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.012,
+      "description": "0603 红色贴片 LED（KT-0603R）"
+    },
+    {
+      "lcsc": "C2297",
+      "kind": "diode",
+      "package": "0805",
+      "value": "KT-0805G",
+      "aliases": [
+        "GREEN",
+        "绿",
+        "绿色"
+      ],
+      "spec": {
+        "type": "LED",
+        "color": "green"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.012,
+      "description": "0805 绿色贴片 LED（KT-0805G）"
+    },
+    {
+      "lcsc": "C2296",
+      "kind": "diode",
+      "package": "0805",
+      "value": "KT-0805Y",
+      "aliases": [
+        "YELLOW",
+        "黄",
+        "黄色"
+      ],
+      "spec": {
+        "type": "LED",
+        "color": "yellow"
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.014,
+      "description": "0805 黄色贴片 LED（KT-0805Y）"
+    },
+    {
+      "lcsc": "C6187",
+      "kind": "ic",
+      "package": "SOT-223",
+      "value": "AMS1117-5.0",
+      "aliases": [
+        "AMS1117-5.0",
+        "AMS1117 5.0",
+        "1117-5.0"
+      ],
+      "spec": {
+        "function": "LDO",
+        "vout": 5,
+        "ioutA": 1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.28,
+      "description": "AMS1117-5.0 1A 低压差线性稳压器 SOT-223"
+    },
+    {
+      "lcsc": "C81598",
+      "kind": "diode",
+      "package": "SOD-123",
+      "value": "1N4148W",
+      "aliases": [
+        "1N4148",
+        "1N4148W"
+      ],
+      "spec": {
+        "type": "Switching",
+        "vr": 75,
+        "ifA": 0.15
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.01,
+      "description": "1N4148W 75V 150mA 开关二极管 SOD-123"
+    },
+    {
+      "lcsc": "C2480",
+      "kind": "diode",
+      "package": "SMA",
+      "value": "SS14",
+      "aliases": [
+        "SS14"
+      ],
+      "spec": {
+        "type": "Schottky",
+        "vr": 40,
+        "ifA": 1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.02,
+      "description": "SS14 40V 1A 肖特基二极管 SMA(DO-214AC)"
+    },
+    {
+      "lcsc": "C8598",
+      "kind": "diode",
+      "package": "SOD-123",
+      "value": "B5819W",
+      "aliases": [
+        "B5819W",
+        "SS14-W"
+      ],
+      "spec": {
+        "type": "Schottky",
+        "vr": 40,
+        "ifA": 1
+      },
+      "basic": true,
+      "verified": true,
+      "price": 0.025,
+      "description": "B5819W 40V 1A 肖特基二极管 SOD-123"
+    }
+  ]
+}

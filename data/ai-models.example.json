@@ -1,0 +1,22 @@
+[
+  {
+    "label": "deepseek-chat",
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "apiKeyEnv": "AI_API_KEY",
+    "note": "文本模型；视觉复核可能降级"
+  },
+  {
+    "label": "qwen-vl-max",
+    "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen-vl-max",
+    "apiKeyEnv": "DASHSCOPE_API_KEY",
+    "note": "多模态模型"
+  },
+  {
+    "label": "gpt-4o-mini",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "apiKeyEnv": "OPENAI_API_KEY"
+  }
+]
