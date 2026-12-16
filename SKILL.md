@@ -121,8 +121,10 @@ MCP 客户端配置示例（把 cwd 指向本仓库根目录即可）：
 ## 示例
 
 ```powershell
-npm run copilot -- --project "_test/s3-protocol/示例工程_快速入门.eprj3" --desc "CC 下拉和 I2C 上拉为什么会报错？" --apply --yes
+npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "CC 下拉和 I2C 上拉为什么会报错？" --apply --yes
 ```
+
+> 仓库不包含示例工程文件；上面的路径请换成你自己的本地 `.eprj3`。首次使用建议先 `--dry-run` 看清单，再加 `--apply --yes`。
 
 输出交付目录下：
 - `report.html` — 打开即可看：结论/问题数对比、逐规则对比、排障结论、问题清单、BOM 降本明细、ECO 修改清单、前后截图、备份与回滚。

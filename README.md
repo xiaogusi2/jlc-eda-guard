@@ -13,6 +13,88 @@
 
 > 本地测试样本 `_test/`（约 200MB 的示例 / 开源板工程副本）与运行产物 `data/tmp/`、`data/backups/`、`data/ai-matrix/` 不随仓库发布，准备方式见 [`_test/README.md`](_test/README.md)。`npm test` 不依赖样本工程。
 
+## 新手快速开始（3 分钟）
+
+> 仓库**不包含示例工程文件**，下面的命令都用**你自己的本地 `.eprj3` 工程**。想先拿官方示例练手，按 [`_test/README.md`](_test/README.md) 准备一份即可。
+
+### 0. 准备环境
+
+| 需要 | 说明 |
+| --- | --- |
+| Windows 10/11 + Node.js ≥ 20 | 在终端执行 `node -v` 确认版本；没有则到 https://nodejs.org 安装 LTS 版 |
+| 嘉立创 EDA 专业版 v4.1.70+ | 到官网下载安装；本工具通过它的 `lceda-pro` CLI 读写工程 |
+| 一个本地 `.eprj3` 工程 | 在 EDA 中打开/导出工程到本地，记下工程文件夹里 `.eprj3` 文件的完整路径 |
+
+设置 `lceda-pro` CLI 的路径（若不在默认位置 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`，必须设置）。推荐加到**系统环境变量**，或在当前 PowerShell 窗口里临时设置（关闭窗口后失效）：
+
+```powershell
+# 把路径换成你电脑上 lceda-pro.exe 的实际位置
+$env:LCEDA_CLI = "C:\Program Files\JLCEDA Pro\lceda-pro.exe"
+```
+
+> 注意：`.env` 文件只会被 `copilot`、`mcp`、`ai:matrix` 自动加载；`probe` / `inspect` / `eco` 读取的是环境变量 `LCEDA_CLI`，请用系统环境变量或上面的 PowerShell 命令设置。
+
+### 1. 获取代码并安装依赖（不需要 EDA，先跑通）
+
+```powershell
+git clone https://github.com/xiaogusi2/jlc-eda-guard.git
+cd jlc-eda-guard
+npm install
+npm run typecheck
+npm test          # 全部单元测试，预期全绿；纯离线，不需要 EDA
+```
+
+### 2. 连通检查
+
+```powershell
+npm run probe -- --project "C:\path\to\你的工程.eprj3"
+```
+
+看到输出 JSON 中 `"ok": true`，并且能读到工程名和器件数，说明 EDA CLI 已连通。
+
+### 3. 只读体检（不修改工程）
+
+```powershell
+npm run inspect -- --project "C:\path\to\你的工程.eprj3"
+# 报告输出到 data/tmp/reports/<工程名>-<时间戳>.json / .md
+```
+
+### 4. 预览并执行修复（先看清单，再动手）
+
+```powershell
+# 先 dry-run：只输出变更清单，不写工程
+npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "帮我看看有什么问题" --dry-run
+
+# 确认清单没问题后再 apply；执行前自动备份到 data/backups/
+npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修复安全项" --apply --yes
+# 交付目录 data/tmp/copilot/<工程名>-<时间戳>/：report.html / result.json / compare.md / plan.json / before.json / after.json / report-before.md / report-after.md
+```
+
+> **安全提示**：第一次使用建议先把工程文件夹复制一份再试。`--apply` 只有在加 `--yes` 或交互确认后才会写入工程，并且修改前会把整个工程目录备份到 `data/backups/`（`.eprj3` 是目录，不能只备份单个文件）。
+
+### 常见问题
+
+- **提示找不到 `lceda-pro.exe`**：`E:/CloudDownloads/lceda-pro/lceda-pro.exe` 只是作者机器的默认路径，请设置环境变量 `LCEDA_CLI` 指向你电脑上的实际位置。
+- **`spawn ... ENOENT` 或 CLI 无法运行**：确认已安装嘉立创 EDA 专业版；路径含空格时用双引号包住。
+- **`--project` 路径报错**：要指向**本地的 `.eprj3` 文件**（工程文件夹里与工程同名的文件），不能是在线工程链接；路径含中文或空格时用双引号。
+- **没有配置 AI Key 能用吗**：能。默认是纯本地确定性模式；AI 是可选增强，配置方法见 `.env.example`。
+- **`benchmark`、`fixtures:inject` 等命令跑不了**：这些是维护者用的批量/样本命令，需要本地 `_test/` 样本，仓库未发布，见 [`_test/README.md`](_test/README.md)。日常使用 `inspect` / `copilot` / `eco` 不需要它们。
+
+### 常用命令速查
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run probe -- --project <...>` | 官方 CLI 连通探针（打开工程、读工程名/器件数，JSON 输出） |
+| `npm run inspect -- --project <...> [--json] [--md] [--out-dir dir] [--no-cache]` | 体检：ProjectIR + 6 规则 + BOM + 官方 DRC → JSON + Markdown |
+| `npm run eco -- --project <...> --dry-run [--only-bom]` | ECO 变更清单预览（不写工程） |
+| `npm run eco -- --project <...> --apply [--only-bom]` | 备份/截图/执行补丁/复检/对比 |
+| `npm run copilot -- --project <...> [--desc 问题] [--dry-run|--apply [--yes]] [--interactive] [--no-ai] [--no-vision] [--out-dir dir] [--no-cache]` | 统一入口：排障结论 + 计划 + 修复 + 对比 + `report.html` |
+| `npm run copilot -- --project <...> --ai-check --no-cache` | 真实 AI 联调（只读）：语义审图 + 截图视觉复核，生成 `ai-review.json` / `ai-vision.json` |
+| `npm run ai:matrix -- --label <模型标签>` | 一键验证并归档单个/多个模型结果，重建 `docs/compat.md` |
+| `npm run benchmark` | 批量体检本地 `_test/real-boards/`，生成 `docs/benchmark.md`（需自行准备样本） |
+| `npm run mcp` | 启动 stdio MCP 服务 |
+| `npm run fixtures:inject` | 在原样本副本上注入故障生成 `_test/demo-faulty/`（不动原样本，需自行准备 `_test/` 样本） |
+
 ## 核心卖点
 
 | 卖点 | 证明（本仓库内可复现） |
@@ -53,52 +135,6 @@
 - **6 条确定性规则**：CC1/CC2 独立 5.1kΩ 下拉（±15%，共用/短接都报错）、I2C SDA/SCL 上拉、UART TX-TX 同向交叉、单端网络 + 阻容缺值、IC 电源引脚最近去耦电容 > 8mm、官方 DRC 分级聚合（`ATTRMATCHCODE` / `CHECKFLOATPIN` / `SHOWDANDLING` / `PCB Netlist Error` 分别给出中文排障建议）。
 - **ECO**：`set-value`（补阻容参数值）、`set-lcsc`（批量写立创基础库编号，消除 `ATTRMATCHCODE`）、`add-cc-pulldown`、`add-i2c-pullup`；`--dry-run` 出 JSON 变更清单，`--apply` 才执行。
 - **报告**：JSON + Markdown + 自包含单文件 `report.html`（内嵌前后截图 base64，无外部 CDN；多图页自动解包 ZIP 并展示全部页面）。
-
-## 3 分钟快速开始
-
-前置：Windows + Node ≥ 20 + 本机嘉立创 EDA 专业版（v4.1.70+，CLI 默认 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`，可用环境变量 `LCEDA_CLI` 覆盖）。
-
-```powershell
-# 1) 安装依赖 & 自检（无 EDA 依赖，秒级）
-npm install
-npm run typecheck
-npm test                 # 29 个单元测试，预期全绿
-
-# 2) 环境 & 官方 CLI 连通探针
-npm run probe
-
-# 3) 只读体检（JSON + Markdown《工程体检报告》）
-npm run inspect -- --project "_test/demo/示例工程_快速入门.eprj3"
-npm run inspect -- --project "_test/demo-faulty/示例工程_故障样本.eprj3"
-
-# 4) 协议规则测试工程：先 dry-run 看清单，再 apply 看真实修复（只改副本，先备份）
-npm run copilot -- --project "_test/protocol-fixture/示例工程_快速入门.eprj3" --desc "为什么过不了？" --dry-run
-npm run copilot -- --project "_test/protocol-fixture/示例工程_快速入门.eprj3" --desc "自动修复安全项" --apply --yes
-# 交付目录 data/tmp/copilot/<工程名>-<时间戳>/：report.html / result.json / compare.md / plan.json / before.json / after.json / report-before.md / report-after.md
-```
-
-`_test/demo/` 原始样本永不写入；`_test/protocol-fixture/` 是协议规则测试副本，可随时用备份回滚：
-
-```powershell
-# 回滚 = 备份目录覆盖工程目录（备份路径见 report.html / result.json）
-Remove-Item -Recurse -Force "<工程目录>"
-Copy-Item -Recurse "data/backups/<快照目录>" "<工程目录>"
-```
-
-### 常用命令速查
-
-| 命令 | 作用 |
-| --- | --- |
-| `npm run probe` | 官方 CLI 连通探针（打开测试工程、读工程名/器件数，JSON 输出） |
-| `npm run inspect -- --project <...> [--json] [--md] [--out-dir dir] [--no-cache]` | 体检：ProjectIR + 6 规则 + BOM + 官方 DRC → JSON + Markdown |
-| `npm run eco -- --project <...> --dry-run [--only-bom]` | ECO 变更清单预览（不写工程） |
-| `npm run eco -- --project <...> --apply [--only-bom]` | 备份/截图/执行补丁/复检/对比 |
-| `npm run copilot -- --project <...> [--desc 问题] [--dry-run|--apply [--yes]] [--interactive] [--no-ai] [--no-vision] [--out-dir dir] [--no-cache]` | 统一入口：排障结论 + 计划 + 修复 + 对比 + `report.html` |
-| `npm run copilot -- --project <...> --ai-check --no-cache` | 真实 AI 联调（只读）：语义审图 + 截图视觉复核，生成 `ai-review.json` / `ai-vision.json` |
-| `npm run ai:matrix -- --label <模型标签>` | 一键验证并归档单个/多个模型结果，重建 `docs/compat.md` |
-| `npm run benchmark` | 批量体检 `_test/real-boards/`，生成 `docs/benchmark.md` |
-| `npm run mcp` | 启动 stdio MCP 服务 |
-| `npm run fixtures:inject` | 在原样本副本上注入故障生成 `_test/demo-faulty/`（不动原样本） |
 
 ## 安全修改护栏（不可动项）
 
@@ -173,7 +209,7 @@ npm test  → tests 29 · pass 29 · fail 0 · duration ~0.39 s
 
 ```powershell
 Copy-Item .env.example .env   # 填 AI_BASE_URL / AI_API_KEY / AI_MODEL（也支持 shell 环境变量，不覆盖已有值）
-npm run copilot -- --project "_test/protocol-fixture/示例工程_快速入门.eprj3" --desc "帮我体检并修复安全问题" --apply --yes
+npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "帮我体检并修复安全问题" --apply --yes
 ```
 
 配置后自动启用：① 深度语义审图（`ai-review.json`）；② `--interactive` 下 Tool Calling 驱动 `inspect_project → audit_bom → plan_eco → apply_eco → 复检`；③ `--apply` 后把 `after.png` 交视觉模型做版面复核（`ai-vision.json`，模型不支持图片自动降级并在报告说明）。任一失败都不阻断确定性流程。`--no-ai` / `--no-vision` 可关闭。
