@@ -35,7 +35,11 @@ const IR = makeIR({
     makeComponent({ designator: "J1", kind: "connector" }),
     makeComponent({ designator: "R1", kind: "resistor", value: "4.7k" }),
   ],
-  nets: [makeNet("I2C_SDA", [pin("J1", "SBU1", "SBU1"), pin("R1", "1", "1")]), makeNet("VCC", [pin("R1", "2", "2")])],
+  nets: [
+    makeNet("I2C_SDA", [pin("J1", "SBU1", "SBU1"), pin("R1", "1", "1")]),
+    makeNet("VCC", [pin("R1", "2", "2")]),
+    makeNet("GND", [pin("J1", "A1", "GND")]),
+  ],
 });
 
 function validPatches(): EcoPatch[] {
@@ -211,6 +215,7 @@ test("planner 产物能通过同一份安全护栏校验（防止字段结构漂
       makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1")]),
       makeNet("GND", [pin("R1", "2", "2")]),
       makeNet("I2C_SDA", [pin("J1", "A8", "SBU1"), pin("U1", "1", "SDA")]),
+      makeNet("VCC", [pin("J1", "A4", "VBUS"), pin("U1", "VDD", "VDD")]),
     ],
   });
   const run = runRules(ir);
@@ -305,6 +310,85 @@ test("会话所有权护栏：只允许关闭本进程 open 且非 origin:user �
   assert.throws(() => assertOwnedSession("origin:user-abc", owned), /拒绝操作非本进程创建的会话/);
   assert.throws(() => assertOwnedSession("unknown", owned), /拒绝操作非本进程创建的会话/);
   assert.doesNotThrow(() => assertOwnedSession("cli-session-1", owned));
+});
+
+test("constraints：缺 IR 视为编程错误直接拒绝；powerNet 必须存在于 IR；非法属性键拒绝", () => {
+  // 1) 不传 IR / IR 结构不完整 → 抛错（编程错误）
+  assert.throws(
+    () => validateEcoPlan(planWith(validPatches()), undefined as unknown as typeof IR),
+    /必须基于真实 ProjectIR/,
+  );
+  assert.throws(
+    () => validateEcoPlan(planWith(validPatches()), { components: [], nets: null } as unknown as typeof IR),
+    /必须基于真实 ProjectIR/,
+  );
+
+  // 2) powerNet 不存在于 IR（CC 地网络 / I2C 电源网络各自检查）
+  const noPower = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector" }),
+      makeComponent({ designator: "R1", kind: "resistor" }),
+    ],
+    nets: [makeNet("I2C_SDA", [pin("J1", "SBU1", "SBU1"), pin("R1", "1", "1")])],
+  });
+  const ccMissingGnd = validateEcoPlan(
+    planWith([{ ...validPatches()[2]!, params: { ...validPatches()[2]!.params, powerNet: "GND" } }]),
+    noPower,
+  );
+  assert.ok(ccMissingGnd.errors.some((e) => /powerNet GND 不存在于 ProjectIR/.test(e)));
+  const i2cMissingPower = validateEcoPlan(
+    planWith([{ ...validPatches()[3]!, params: { ...validPatches()[3]!.params, powerNet: "VCC" } }]),
+    noPower,
+  );
+  assert.ok(i2cMissingPower.errors.some((e) => /powerNet VCC 不存在于 ProjectIR/.test(e)));
+  // IR 中有 VCC 时同一补丁通过 powerNet 校验（其它字段也保持合法）
+  const withPower = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector" }),
+      makeComponent({ designator: "R1", kind: "resistor" }),
+    ],
+    nets: [
+      makeNet("I2C_SDA", [pin("J1", "SBU1", "SBU1"), pin("R1", "1", "1")]),
+      makeNet("VCC", [pin("R1", "2", "2")]),
+    ],
+  });
+  const i2cOk = validateEcoPlan(
+    planWith([{ ...validPatches()[3]!, params: { ...validPatches()[3]!.params, powerNet: "VCC" } }]),
+    withPower,
+  );
+  assert.equal(i2cOk.ok, true, i2cOk.errors.join("; "));
+
+  // 3) set-value / set-lcsc 只允许白名单属性键
+  const badKey = validateEcoPlan(
+    planWith([
+      {
+        id: "p1",
+        kind: "set-value",
+        target: "R1",
+        title: "",
+        detail: "",
+        fixExpectation: "",
+        params: { designator: "R1", Value: "5.1k", Name: "5.1k", "Danger Key": "x" },
+      },
+    ]),
+    withPower,
+  );
+  assert.ok(badKey.errors.some((e) => /不允许写入属性键 Danger Key/.test(e)));
+  const badLcscKey = validateEcoPlan(
+    planWith([
+      {
+        id: "p2",
+        kind: "set-lcsc",
+        target: "R1",
+        title: "",
+        detail: "",
+        fixExpectation: "",
+        params: { designator: "R1", "Supplier Part": "C25905", "LCSC Part Name": "x", "JLCPCB Part Class": "Basic Part", Magic: "1" },
+      },
+    ]),
+    withPower,
+  );
+  assert.ok(badLcscKey.errors.some((e) => /不允许写入属性键 Magic/.test(e)));
 });
 
 test("createSnapshot：修改前整目录快照（含嵌套文件）且不修改原工程", () => {

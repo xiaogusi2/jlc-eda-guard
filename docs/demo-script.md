@@ -15,7 +15,7 @@ npm run typecheck
 npm test
 ```
 
-- 台词：“确定性核心不依赖大模型，29 个单元测试覆盖 ProjectIR 后置计算与 DRC 跨页去重、6 条规则、BOM 字典与换料费估算、安全护栏、快照逻辑和结论分级，离线半秒全绿。”
+- 台词：“确定性核心不依赖大模型，73 个单元测试覆盖 ProjectIR 后置计算与 DRC 跨页去重、6 条规则及 CC/I2C 边界、BOM 字典与换料费估算、安全护栏、快照范围与指纹缓存、ZIP 解包与 AI 降级、MCP 写入门禁，离线一秒内全绿。”
 
 ## 2. 只读体检 + 问题定位（0:35–1:10，屏幕：终端 + 打开 report/对比）
 
@@ -58,13 +58,13 @@ npm run copilot -- --project "_test/protocol-fixture/示例工程_快速入门.e
 ## 4. Benchmark + 多入口 + 安全护栏（2:20–2:45，屏幕：终端 + docs/benchmark.md + docs/compat.md）
 
 ```powershell
-# 批量体检/审计/dry-run（_test/real-boards 下 8 个工程：4 个真实开源板 + 4 个官方样本/变体）
+# 批量体检/审计/dry-run（_test/real-boards 下 9 个工程：7 个真实开源板 + 2 个官方样本/故障变体）
 npm run benchmark
 # MCP：stdio JSON-RPC 服务（客户端配置见 README）
 npm run mcp
 ```
 
-- 台词：“批量 benchmark 8 个工程 215.6 秒全跑完，自动生成 `docs/benchmark.md` 量化表：4 个真实板中，立创·梁山派开发板命中 46 个可执行 ECO、预计省 ¥27.00，stm32fc6r8 命中 24 个基础库平替省 ¥15.00，多路电源板 0 错 2 警显示‘⚠️ 有警告（建议核对）’，GD32E230 两图页实测通过；同一个核心同时暴露 CLI、6 个 MCP 工具和 `SKILL.md` 技能。”
+- 台词：“批量 benchmark 9 个工程（7 块真实开源板）285.6 秒全跑完，自动生成 `docs/benchmark.md` 量化表：STM32H743IIT6开发板 243 器件 / 32 图页、stm32h563_controller 382 器件 / 190 条可执行 ECO，立创·梁山派开发板命中 46 条可执行 ECO、预计省 ¥27.00，stm32fc6r8 命中 24 条基础库平替省 ¥15.00，多路电源板 0 错 2 警显示‘⚠️ 有警告（建议核对）’；同一个核心同时暴露 CLI、6 个 MCP 工具和 `SKILL.md` 技能。”
 - 展示 `README.md` 的「安全修改护栏（不可动项）」表：修改前整目录快照、样本只读、PCB 不一致不强行同步、不触碰 `origin:user` 会话、仅操作已校验对象 ID——代码与报告同源。
 - 展示 `docs/compat.md`：多模型矩阵由 `npm run ai:matrix` 一键生成；当前环境没有真实密钥，**只记录真实跑过的模型**，本地 mock 自测已明确标注，不把未实测型号写成通过。
 - 收尾台词：“一句话：先体检、再算账、可预览、能回滚、修完自动复检。Official API 真改板，所有边界写在 README 的 known-limits 里。”
@@ -78,7 +78,7 @@ npm run mcp
 
 ## 录制前检查清单
 
-- [ ] `npm test` 全绿（29/29）
+- [ ] `npm test` 全绿（73/73）
 - [ ] `_test/protocol-fixture/示例工程_快速入门.eprj3` 处于修复前状态（4 错 / 7 警）；若不是，从备份恢复再录
 - [ ] EDA 未打开占用该工程；`lceda-pro` CLI 路径可用（默认 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`）
 - [ ] 终端宽度 ≥ 120 列，中文不乱码（UTF-8）

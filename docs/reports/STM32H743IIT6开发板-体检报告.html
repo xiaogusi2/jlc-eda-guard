@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STM32H743IIT6开发板 · 工程体检报告</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--card:#fff;--text:#1b2333;--muted:#6a7486;--border:#dfe4ee;--accent:#2f6bff;--err:#d93025;--warn:#c47d00;--info:#2f6bff;--ok:#0f8a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#11151d;--card:#1a202b;--text:#e8ecf3;--muted:#9aa4b5;--border:#2c3444}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{padding:8px 0 6px}
+.eyebrow{margin:0;color:var(--accent);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:26px;margin:8px 0 10px}
+h2{font-size:18px;margin:0 0 12px}
+.meta{color:var(--muted);margin:2px 0;font-size:13px;word-break:break-all}
+section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;background:transparent;border:none;box-shadow:none;padding:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.card span{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.card strong{font-size:22px;line-height:1.2}
+.card strong.ok{color:var(--ok)}.card strong.err{color:var(--err)}.card strong.warn{color:var(--warn)}.card strong.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 4px}
+th,td{border-bottom:1px solid var(--border);padding:8px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--border) 30%,transparent)}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;background:color-mix(in srgb,var(--border) 35%,transparent);padding:1px 5px;border-radius:4px;word-break:break-all}
+.sev-error{color:var(--err);font-weight:700}.sev-warn{color:var(--warn);font-weight:700}.sev-info{color:var(--info);font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;border:1px solid currentColor}
+.badge.ok{color:var(--ok)}.badge.err{color:var(--err)}.badge.warn{color:var(--warn)}
+.auto{color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px}
+.manual{color:var(--muted);border:1px solid var(--muted);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px}
+.cause{border-left:3px solid var(--accent);padding:6px 0 6px 12px;margin:10px 0}
+.cause p{margin:3px 0}
+.refs,.advice,.muted{color:var(--muted);font-size:13px}
+.question{font-weight:700}
+pre.summary{white-space:pre-wrap;background:color-mix(in srgb,var(--border) 28%,transparent);border-radius:8px;padding:10px 12px;font:13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+figure{margin:0}figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;display:block}
+figcaption{color:var(--muted);font-size:12px;margin-top:6px;word-break:break-all}
+@media print{body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<main><header>
+  <p class="eyebrow">嘉立创 EDA 专业版 · .eprj3 审图排雷 + ECO 修复 + BOM 降本</p>
+  <h1>STM32H743IIT6开发板 · 工程体检报告</h1>
+  <p class="meta">源文件：<code>C:\Users\xiaogusi\Desktop\嘉立创\_test\real-boards\STM32H743IIT6开发板\STM32H743IIT6开发板.eprj3</code></p>
+  <p class="meta">生成时间：2026-12-17T08:34:31.504Z · 原理图页：Camera / STM32H743IIT6 / Memory / LCD / Ethernet / USB / Audio / ESP32C3 / STC8H1K / Sensor / Camera / STM32H743IIT6 / Memory / LCD / Ethernet / USB / Audio / ESP32C3 / STC8H1K / Sensor / Camera / STM32F411CEU6 / STM32H743IIT6 / Memory / LCD / Ethernet / USB / Audio / ESP32C3 / STC8H1K / Sensor / Camera · PCB：CameraBoardV2.0</p>
+</header>
+<section class="cards">
+  <div class="card"><span>当前结论</span><strong class="err">❌ 不通过</strong></div>
+  <div class="card"><span>错误 / 警告 / 提示</span><strong class="">6 / 5 / 0</strong></div>
+  <div class="card"><span>规则问题数</span><strong class="">11</strong></div>
+  <div class="card"><span>BOM 预计省换料费</span><strong class="muted">¥30.00</strong></div>
+</section>
+<section>
+  <h2>确定性排障结论（未调用大模型）</h2>
+  
+  <pre class="summary">体检结论：不通过（错误 6 / 警告 5 / 提示 0）。当前 11 条规则问题中，5 条可由 ECO 自动修复，6 条需人工确认。
+BOM：237 颗参与器件、84 个唯一料号；缺立创编号 2、缺参数值 1、扩展/未知库 166；按现有字典与估算口径，单次下单预计可省 SMT 换料费 ¥30.00。
+已生成 94 个 ECO 自动修复补丁（先 --dry-run 预览，确认后 --apply 执行并自动备份）。</pre>
+  
+  <div class="cause">
+    <p><strong>[error] SCL 上拉未接电源</strong> <span class="manual">需人工</span></p>
+    <p>R73 连接到 DCMI_SCL，但另一端接 IIC_SCL 而非电源</p>
+    <p class="refs">对象：R73、DCMI_SCL、IIC_SCL</p>
+    
+    <p class="advice">建议：人工复核该问题后决定是否改板。</p>
+  </div><div class="cause">
+    <p><strong>[error] SCL 上拉未接电源</strong> <span class="auto">可自动修复</span></p>
+    <p>R73 连接到 IIC_SCL，但另一端接 DCMI_SCL 而非电源</p>
+    <p class="refs">对象：R73、IIC_SCL、DCMI_SCL</p>
+    <p class="fix">ECO 补丁：add-i2c-pullup：给 IIC_SCL 补 4.7kΩ 上拉到 3V3</p>
+    
+  </div><div class="cause">
+    <p><strong>[error] SCL 网络无有效上拉</strong> <span class="auto">可自动修复</span></p>
+    <p>网络 IIC_SCL 上的 R73 均未接到电源</p>
+    <p class="refs">对象：R73、IIC_SCL</p>
+    <p class="fix">ECO 补丁：add-i2c-pullup：给 IIC_SCL 补 4.7kΩ 上拉到 3V3</p>
+    
+  </div><div class="cause">
+    <p><strong>[error] SDA 上拉未接电源</strong> <span class="manual">需人工</span></p>
+    <p>R74 连接到 DCMI_SDA，但另一端接 IIC_SDA 而非电源</p>
+    <p class="refs">对象：R74、DCMI_SDA、IIC_SDA</p>
+    
+    <p class="advice">建议：人工复核该问题后决定是否改板。</p>
+  </div><div class="cause">
+    <p><strong>[error] SDA 上拉未接电源</strong> <span class="auto">可自动修复</span></p>
+    <p>R74 连接到 IIC_SDA，但另一端接 DCMI_SDA 而非电源</p>
+    <p class="refs">对象：R74、IIC_SDA、DCMI_SDA</p>
+    <p class="fix">ECO 补丁：add-i2c-pullup：给 IIC_SDA 补 4.7kΩ 上拉到 3V3</p>
+    
+  </div><div class="cause">
+    <p><strong>[error] SDA 网络无有效上拉</strong> <span class="auto">可自动修复</span></p>
+    <p>网络 IIC_SDA 上的 R74 均未接到电源</p>
+    <p class="refs">对象：R74、IIC_SDA</p>
+    <p class="fix">ECO 补丁：add-i2c-pullup：给 IIC_SDA 补 4.7kΩ 上拉到 3V3</p>
+    
+  </div><div class="cause">
+    <p><strong>[warn] 原理图 DRC ATTRMATCHCODE（Camera）</strong> <span class="manual">需人工</span></p>
+    <p>ATTRMATCHCODE: FB2($1I1792), FB1($1I1938), FB4($1I5190), FB3($1I6211)</p>
+    <p class="refs">对象：FB2、FB1、FB4、FB3</p>
+    
+    <p class="advice">建议：为器件补全/更正「立创编号（Supplier Part）」：改用立创基础库料号或在属性中填写有效的 C 编号（本项目可生成 set-lcsc 补丁自动写入）。</p>
+  </div><div class="cause">
+    <p><strong>[warn] 网络 DRDY 只连接了 U17.15</strong> <span class="manual">需人工</span></p>
+    <p>该网络只有 1 个引脚（U17.15，引脚名 DRDY），疑似漏连、断线或标签拼写错误</p>
+    <p class="refs">对象：U17、U17.15、DRDY</p>
+    
+    <p class="advice">建议：人工复核该问题后决定是否改板。</p>
+  </div><div class="cause">
+    <p><strong>[warn] 网络 MPU6050_INT 只连接了 U14.12</strong> <span class="manual">需人工</span></p>
+    <p>该网络只有 1 个引脚（U14.12，引脚名 INT），疑似漏连、断线或标签拼写错误</p>
+    <p class="refs">对象：U14、U14.12、MPU6050_INT</p>
+    
+    <p class="advice">建议：人工复核该问题后决定是否改板。</p>
+  </div><div class="cause">
+    <p><strong>[warn] 网络 SP+ 只连接了 U11.8</strong> <span class="manual">需人工</span></p>
+    <p>该网络只有 1 个引脚（U11.8，引脚名 VoP），疑似漏连、断线或标签拼写错误</p>
+    <p class="refs">对象：U11、U11.8、SP+</p>
+    
+    <p class="advice">建议：人工复核该问题后决定是否改板。</p>
+  </div><div class="cause">
+    <p><strong>[warn] L5 缺少参数值</strong> <span class="auto">可自动修复</span></p>
+    <p>L5（={Manufacturer Part}）没有填写阻容值，BOM 与设计校验都会失效</p>
+    <p class="refs">对象：L5</p>
+    <p class="fix">ECO 补丁：set-value：补全 L5 参数值</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：AUDIO1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>AUDIO1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：AUDIO1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：BOOT（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>BOOT 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：BOOT</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：BUZZER1（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>BUZZER1 使用扩展库物料 C94598，当前值 4kHz。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：BUZZER1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C1（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C1 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C1</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C1 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C2（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C2 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C2</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C2 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C3（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C3 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C3</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C3 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C4（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C4 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C4</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C4 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C5（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C5 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C5</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C5 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C6（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C6 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C6</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C6 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C7（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C7 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C7</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C7 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C8（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C8 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C8</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C8 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C9（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C9 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C9</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C9 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C10（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C10 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C10</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C10 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C11（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C11 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C11</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C11 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C12（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C12 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C12</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C12 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C13（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C13 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C13</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C13 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C14（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C14 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C14</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C14 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C15（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C15 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C15</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C15 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C16（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C16 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C16</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C16 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C17（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C17 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C17</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C17 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C18（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C18 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C18</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C18 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C19（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C19 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C19</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C19 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C20（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C20 使用扩展库物料 C541433，当前值 13pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C20</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C21（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C21 使用扩展库物料 C541433，当前值 13pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C21</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C22（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C22 使用扩展库物料 C327010，当前值 20pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C22</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C23（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C23 使用扩展库物料 C327010，当前值 20pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C23</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C25（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C25 使用扩展库物料 C109456，当前值 4.7uF。兼容基础库平替：C19666（0603 4.7uF 16V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C25</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C25 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C27（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C27 使用扩展库物料 C30242，当前值 220uF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C27</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C28（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C28 使用扩展库物料 C30242，当前值 220uF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C28</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C29（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C29 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C29</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C29 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C30（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C30 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C30</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C30 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C31（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C31 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C31</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C31 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C32（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C32 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C32</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C32 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C33（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C33 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C33</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C33 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C34（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C34 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C34</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C34 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C35（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C35 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C35</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C35 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C36（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C36 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C36</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C36 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C37（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C37 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C37</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C37 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C42（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C42 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C42</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C42 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C43（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C43 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C43</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C43 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C44（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C44 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C44</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C44 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C45（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C45 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C45</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C45 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C46（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C46 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C46</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C46 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C47（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C47 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C47</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C47 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C48（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C48 使用扩展库物料 C327010，当前值 20pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C48</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C49（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C49 使用扩展库物料 C327010，当前值 20pF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C49</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C50（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C50 使用扩展库物料 C277528，当前值 22nF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C50</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C51（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C51 使用扩展库物料 C1545，当前值 10pF。兼容基础库平替：C32949（0402 10pF 50V C0G 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C51</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C51 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C52（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C52 使用扩展库物料 C1545，当前值 10pF。兼容基础库平替：C32949（0402 10pF 50V C0G 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C52</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C52 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C53（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C53 使用扩展库物料 C1545，当前值 10pF。兼容基础库平替：C32949（0402 10pF 50V C0G 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C53</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C53 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C54（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C54 使用扩展库物料 C1545，当前值 10pF。兼容基础库平替：C32949（0402 10pF 50V C0G 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C54</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C54 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C55（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C55 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C55</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C55 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C56（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C56 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C56</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C56 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C66（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C66 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C66</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C66 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C67（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C67 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C67</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C67 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C68（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C68 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C68</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C68 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C69（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C69 库类型未知，当前值 10uF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C69</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C70（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C70 库类型未知，当前值 10uF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C70</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C71（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C71 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C71</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C71 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C72（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C72 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C72</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C72 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C73（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C73 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C73</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C73 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C74（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C74 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C74</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C74 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C75（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C75 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C75</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C75 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C76（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C76 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C76</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C76 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C77（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C77 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C77</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C77 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C78（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C78 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C78</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C78 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C79（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C79 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C79</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C79 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C80（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C80 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C80</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C80 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C81（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C81 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C81</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C81 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C82（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C82 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C82</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C82 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C83（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C83 使用扩展库物料 C389113，当前值 10nF。兼容基础库平替：C57112（0603 10nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C83</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C83 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C84（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C84 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C84</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C84 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C85（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C85 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C85</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C85 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C86（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C86 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C86</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C86 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C87（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C87 库类型未知，当前值 10uF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C87</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C88（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C88 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C88</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C88 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C89（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C89 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C89</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C89 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C90（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C90 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C90</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C90 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C91（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C91 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C91</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C91 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C92（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C92 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C92</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C92 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C93（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C93 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C93</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C93 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C94（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C94 使用扩展库物料 C389113，当前值 10nF。兼容基础库平替：C57112（0603 10nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C94</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C94 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C95（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C95 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C95</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C95 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C96（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C96 使用扩展库物料 C389113，当前值 10nF。兼容基础库平替：C57112（0603 10nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C96</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C96 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C97（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C97 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C97</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C97 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C98（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C98 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C98</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C98 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C99（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C99 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C99</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C99 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C100（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C100 使用扩展库物料 C109456，当前值 4.7uF。兼容基础库平替：C19666（0603 4.7uF 16V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C100</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C100 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C101（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>C101 使用扩展库物料 C519575，当前值 220nF。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：C101</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：C102（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C102 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C102</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C102 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C103（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C103 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C103</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C103 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C110（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C110 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C110</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C110 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C111（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C111 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C111</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C111 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C112（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C112 使用扩展库物料 C326057，当前值 10uF。兼容基础库平替：C96446（0603 10uF 25V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C112</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C112 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C113（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C113 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C113</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C113 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C117（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C117 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C117</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C117 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C119（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C119 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C119</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C119 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C120（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C120 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C120</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C120 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C121（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C121 使用扩展库物料 C60133，当前值 10nF。兼容基础库平替：C15195（0402 10nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C121</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C121 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C122（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C122 使用扩展库物料 C131394，当前值 100nF。兼容基础库平替：C307331（0402 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C122</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C122 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C123（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C123 使用扩展库物料 C131394，当前值 100nF。兼容基础库平替：C307331（0402 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C123</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C123 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C124（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C124 使用扩展库物料 C131394，当前值 100nF。兼容基础库平替：C307331（0402 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C124</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C124 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C125（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C125 使用扩展库物料 C92490，当前值 100nF。兼容基础库平替：C14663（0603 100nF 50V X7R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C125</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C125 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：C126（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>C126 使用扩展库物料 C519560，当前值 1uF。兼容基础库平替：C15849（0603 1uF 50V X5R 贴片电容），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：C126</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 C126 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：Camera（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>Camera 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：Camera</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：CARD1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>CARD1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：CARD1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D2 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D3（={Manufacturer Part}）</strong> <span class="auto">可自动修复</span></p>
+    <p>D3 库类型未知。兼容基础库平替：C8598（B5819W 40V 1A 肖特基二极管 SOD-123），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：D3</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 D3 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：D5（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D5 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D5</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D8（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D8 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D8</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D9（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D9 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D9</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D11（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D11 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D11</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D12（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D12 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D12</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D15（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D15 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D15</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：D16（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>D16 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：D16</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：F1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>F1 使用扩展库物料 C2830246。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：F1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：FB1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>FB1 使用扩展库物料 C85824。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：FB1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：FB2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>FB2 使用扩展库物料 C85824。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：FB2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：FB3（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>FB3 使用扩展库物料 C85824。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：FB3</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：FPC1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>FPC1 使用扩展库物料 C2856812。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：FPC1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：H1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>H1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：H1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：H2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>H2 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：H2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：H3（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>H3 使用扩展库物料 C2905434。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：H3</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：H4（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>H4 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：H4</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：H5（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>H5 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：H5</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：IR1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>IR1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：IR1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：J1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>J1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：J1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：L1（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>L1 使用扩展库物料 C167870，当前值 3.3uH。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：L1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：L5（={Manufacturer Part}）</strong> <span class="auto">可自动修复</span></p>
+    <p>L5 缺少参数值、使用扩展库物料 C85824。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：L5</p>
+    <p class="fix">ECO 补丁：set-value：补全 L5 参数值</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：L6（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>L6 库类型未知，当前值 3.3uH。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：L6</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：MIC1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>MIC1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：MIC1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：PT1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>PT1 使用扩展库物料 C5355500。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：PT1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：Q2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>Q2 使用扩展库物料 C2891804。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：Q2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R7（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R7 使用扩展库物料 C4131，当前值 680kΩ。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R7</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R8（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R8 使用扩展库物料 C25755，当前值 150kΩ。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R8</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R11（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R11 使用扩展库物料 C22864，当前值 12.1kΩ。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R11</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R17（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R17 使用扩展库物料 C51145，当前值 49.9Ω。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R17</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R18（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R18 使用扩展库物料 C51145，当前值 49.9Ω。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R18</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R19（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R19 使用扩展库物料 C51145，当前值 49.9Ω。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R19</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R20（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R20 使用扩展库物料 C51145，当前值 49.9Ω。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R20</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R32（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R32 使用扩展库物料 C23220，当前值 620Ω。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R32</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R70（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>R70 使用扩展库物料 C132339，当前值 560kΩ。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：R70</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：R89（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>R89 缺少立创编号，当前值 0Ω。兼容基础库平替：C17168（0402 0Ω 1% 厚膜电阻），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：R89</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 R89 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：R90（={Value}）</strong> <span class="auto">可自动修复</span></p>
+    <p>R90 缺少立创编号，当前值 0Ω。兼容基础库平替：C17168（0402 0Ω 1% 厚膜电阻），换料后预计每颗省 1 次换料费。</p>
+    <p class="refs">对象：R90</p>
+    <p class="fix">ECO 补丁：set-lcsc：写入 R90 立创编号</p>
+    
+  </div><div class="cause">
+    <p><strong>BOM：REST（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>REST 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：REST</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：REST1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>REST1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：REST1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：SW3（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>SW3 使用扩展库物料 C561480。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：SW3</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U2 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U3（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U3 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U3</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U4（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U4 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U4</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U5（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U5 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U5</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U7（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U7 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U7</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U10（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U10 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U10</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U11（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U11 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U11</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U12（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U12 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U12</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U13（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U13 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U13</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U14（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U14 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U14</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U15（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U15 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U15</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U16（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U16 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U16</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U17（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U17 使用扩展库物料 C976032。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U17</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U20（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U20 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U20</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：U21（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>U21 使用扩展库物料 C3034127。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：U21</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：USB1（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>USB1 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：USB1</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：USB2（={Manufacturer Part}）</strong> <span class="manual">需人工</span></p>
+    <p>USB2 库类型未知。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：USB2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：X2（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>X2 库类型未知，当前值 25MHz。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：X2</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div><div class="cause">
+    <p><strong>BOM：X3（={Value}）</strong> <span class="manual">需人工</span></p>
+    <p>X3 库类型未知，当前值 25MHz。字典内暂无同封装/同规格兼容基础库平替，需人工选型。</p>
+    <p class="refs">对象：X3</p>
+    
+    <p class="advice">建议：在数据字典中补充对应基础库料号。</p>
+  </div>
+  <p class="muted">本结论由确定性规则引擎、BOM 审计与 ECO 规划器直接生成，未调用大模型；所有数字均来自本次提取的 ProjectIR。</p>
+</section>
+<section>
+  <h2>问题清单（当前）</h2>
+  <h3 style="font-size:14.5px;margin:14px 0 4px"><span class="sev-error">错误</span>（6）</h3>
+      <table><thead><tr><th>规则</th><th>对象</th><th>说明</th></tr></thead><tbody><tr><td>SCL 上拉未接电源</td><td>R73, DCMI_SCL, IIC_SCL</td><td>R73 连接到 DCMI_SCL，但另一端接 IIC_SCL 而非电源</td></tr><tr><td>SCL 上拉未接电源</td><td>R73, IIC_SCL, DCMI_SCL</td><td>R73 连接到 IIC_SCL，但另一端接 DCMI_SCL 而非电源</td></tr><tr><td>SCL 网络无有效上拉</td><td>R73, IIC_SCL</td><td>网络 IIC_SCL 上的 R73 均未接到电源</td></tr><tr><td>SDA 上拉未接电源</td><td>R74, DCMI_SDA, IIC_SDA</td><td>R74 连接到 DCMI_SDA，但另一端接 IIC_SDA 而非电源</td></tr><tr><td>SDA 上拉未接电源</td><td>R74, IIC_SDA, DCMI_SDA</td><td>R74 连接到 IIC_SDA，但另一端接 DCMI_SDA 而非电源</td></tr><tr><td>SDA 网络无有效上拉</td><td>R74, IIC_SDA</td><td>网络 IIC_SDA 上的 R74 均未接到电源</td></tr></tbody></table><h3 style="font-size:14.5px;margin:14px 0 4px"><span class="sev-warn">警告</span>（5）</h3>
+      <table><thead><tr><th>规则</th><th>对象</th><th>说明</th></tr></thead><tbody><tr><td>原理图 DRC ATTRMATCHCODE（Camera）</td><td>FB2, FB1, FB4, FB3</td><td>ATTRMATCHCODE: FB2($1I1792), FB1($1I1938), FB4($1I5190), FB3($1I6211)</td></tr><tr><td>网络 DRDY 只连接了 U17.15</td><td>U17, U17.15, DRDY</td><td>该网络只有 1 个引脚（U17.15，引脚名 DRDY），疑似漏连、断线或标签拼写错误</td></tr><tr><td>网络 MPU6050_INT 只连接了 U14.12</td><td>U14, U14.12, MPU6050_INT</td><td>该网络只有 1 个引脚（U14.12，引脚名 INT），疑似漏连、断线或标签拼写错误</td></tr><tr><td>网络 SP+ 只连接了 U11.8</td><td>U11, U11.8, SP+</td><td>该网络只有 1 个引脚（U11.8，引脚名 VoP），疑似漏连、断线或标签拼写错误</td></tr><tr><td>L5 缺少参数值</td><td>L5</td><td>L5（={Manufacturer Part}）没有填写阻容值，BOM 与设计校验都会失效</td></tr></tbody></table>
+</section>
+<section>
+  <h2>BOM 审计与降本</h2>
+  <table><tbody>
+    <tr><th>参与 BOM 的器件</th><td>237</td><th>唯一料号</th><td>84</td></tr>
+    <tr><th>缺立创编号</th><td>2</td><th>缺参数值</th><td>1</td></tr>
+    <tr><th>扩展库/未知库</th><td>166</td><th>可平替（按件）</th><td>91</td></tr>
+    <tr><th>换料费口径</th><td>¥3.00/颗唯一扩展物料/单</td><th>预计单次下单省换料费</th><td><strong>¥30.00</strong></td></tr>
+    <tr><th>平替物料单板成本（参考）</th><td>¥0.4986</td><th></th><td></td></tr>
+  </tbody></table>
+  <h3 style="font-size:14.5px;margin:14px 0 4px">BOM 问题与平替建议</h3>
+  <table><thead><tr><th>位号</th><th>器件</th><th>值</th><th>封装</th><th>立创编号</th><th>库类型</th><th>问题</th><th>平替建议</th></tr></thead><tbody>
+  <tr><td>AUDIO1</td><td>={Manufacturer Part}</td><td>-</td><td>AUDIO-SMD_PJ-393</td><td>C2837065</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>BOOT</td><td>={Manufacturer Part}</td><td>-</td><td>SW-SMD_4P-L4.2-W3.3-P2.15-LS5.1</td><td>C455282</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>BUZZER1</td><td>={Value}</td><td>4kHz</td><td>BUZ-SMD_L5.0-W5.5-P4.60</td><td>C94598</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C1</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C2</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C3</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C4</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C5</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C6</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C7</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C8</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C9</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C10</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C11</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C12</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C13</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C14</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C15</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C16</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C17</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C18</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C19</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C20</td><td>={Value}</td><td>13pF</td><td>C0402</td><td>C541433</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C21</td><td>={Value}</td><td>13pF</td><td>C0402</td><td>C541433</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C22</td><td>={Value}</td><td>20pF</td><td>C0402</td><td>C327010</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C23</td><td>={Value}</td><td>20pF</td><td>C0402</td><td>C327010</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C25</td><td>={Value}</td><td>4.7uF</td><td>C0603</td><td>C109456</td><td>Extended Part</td><td>扩展库</td><td>C19666（0603 4.7uF 16V X5R 贴片电容，¥0.0070）</td></tr><tr><td>C27</td><td>={Value}</td><td>220uF</td><td>CASE-B_3528</td><td>C30242</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C28</td><td>={Value}</td><td>220uF</td><td>CASE-B_3528</td><td>C30242</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C29</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C30</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C31</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C32</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C33</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C34</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C35</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C36</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C37</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C42</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C43</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C44</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C45</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C46</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C47</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C48</td><td>={Value}</td><td>20pF</td><td>C0402</td><td>C327010</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C49</td><td>={Value}</td><td>20pF</td><td>C0402</td><td>C327010</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C50</td><td>={Value}</td><td>22nF</td><td>C0603</td><td>C277528</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C51</td><td>={Value}</td><td>10pF</td><td>C0402</td><td>C1545</td><td>Extended Part</td><td>扩展库</td><td>C32949（0402 10pF 50V C0G 贴片电容，¥0.0032）</td></tr><tr><td>C52</td><td>={Value}</td><td>10pF</td><td>C0402</td><td>C1545</td><td>Extended Part</td><td>扩展库</td><td>C32949（0402 10pF 50V C0G 贴片电容，¥0.0032）</td></tr><tr><td>C53</td><td>={Value}</td><td>10pF</td><td>C0402</td><td>C1545</td><td>Extended Part</td><td>扩展库</td><td>C32949（0402 10pF 50V C0G 贴片电容，¥0.0032）</td></tr><tr><td>C54</td><td>={Value}</td><td>10pF</td><td>C0402</td><td>C1545</td><td>Extended Part</td><td>扩展库</td><td>C32949（0402 10pF 50V C0G 贴片电容，¥0.0032）</td></tr><tr><td>C55</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C56</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C66</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C67</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C68</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C69</td><td>={Value}</td><td>10uF</td><td>CAP-SMD_BD4.0-L4.3-W4.3-LS5.1-FD</td><td>C371122</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>C70</td><td>={Value}</td><td>10uF</td><td>CAP-SMD_BD4.0-L4.3-W4.3-LS5.1-FD</td><td>C371122</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>C71</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C72</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C73</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C74</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C75</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C76</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C77</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C78</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C79</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C80</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C81</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C82</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C83</td><td>={Value}</td><td>10nF</td><td>C0603</td><td>C389113</td><td>Extended Part</td><td>扩展库</td><td>C57112（0603 10nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C84</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C85</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C86</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C87</td><td>={Value}</td><td>10uF</td><td>CAP-SMD_BD4.0-L4.3-W4.3-LS5.1-FD</td><td>C371122</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>C88</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C89</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C90</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C91</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C92</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C93</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C94</td><td>={Value}</td><td>10nF</td><td>C0603</td><td>C389113</td><td>Extended Part</td><td>扩展库</td><td>C57112（0603 10nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C95</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C96</td><td>={Value}</td><td>10nF</td><td>C0603</td><td>C389113</td><td>Extended Part</td><td>扩展库</td><td>C57112（0603 10nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C97</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C98</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C99</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C100</td><td>={Value}</td><td>4.7uF</td><td>C0603</td><td>C109456</td><td>Extended Part</td><td>扩展库</td><td>C19666（0603 4.7uF 16V X5R 贴片电容，¥0.0070）</td></tr><tr><td>C101</td><td>={Value}</td><td>220nF</td><td>C0603</td><td>C519575</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>C102</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C103</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C110</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C111</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C112</td><td>={Value}</td><td>10uF</td><td>C0603</td><td>C326057</td><td>Extended Part</td><td>扩展库</td><td>C96446（0603 10uF 25V X5R 贴片电容，¥0.0120）</td></tr><tr><td>C113</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C117</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C119</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C120</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>C121</td><td>={Value}</td><td>10nF</td><td>C0402</td><td>C60133</td><td>Extended Part</td><td>扩展库</td><td>C15195（0402 10nF 50V X7R 贴片电容，¥0.0032）</td></tr><tr><td>C122</td><td>={Value}</td><td>100nF</td><td>C0402</td><td>C131394</td><td>Extended Part</td><td>扩展库</td><td>C307331（0402 100nF 50V X7R 贴片电容，¥0.0032）</td></tr><tr><td>C123</td><td>={Value}</td><td>100nF</td><td>C0402</td><td>C131394</td><td>Extended Part</td><td>扩展库</td><td>C307331（0402 100nF 50V X7R 贴片电容，¥0.0032）</td></tr><tr><td>C124</td><td>={Value}</td><td>100nF</td><td>C0402</td><td>C131394</td><td>Extended Part</td><td>扩展库</td><td>C307331（0402 100nF 50V X7R 贴片电容，¥0.0032）</td></tr><tr><td>C125</td><td>={Value}</td><td>100nF</td><td>C0603</td><td>C92490</td><td>Extended Part</td><td>扩展库</td><td>C14663（0603 100nF 50V X7R 贴片电容，¥0.0041）</td></tr><tr><td>C126</td><td>={Value}</td><td>1uF</td><td>C0603</td><td>C519560</td><td>Extended Part</td><td>扩展库</td><td>C15849（0603 1uF 50V X5R 贴片电容，¥0.0056）</td></tr><tr><td>Camera</td><td>={Manufacturer Part}</td><td>-</td><td>FPC-SMD_18P-P0.50_FPC-05F-18PH20</td><td>C2856802</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>CARD1</td><td>={Manufacturer Part}</td><td>-</td><td>TF-SMD_TF-PUSH</td><td>C393941</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D1</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.8-W1.3-LS2.5-RD</td><td>C2128</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D2</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.8-W1.3-LS2.5-RD</td><td>C2128</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D3</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-123_L2.8-W1.8-LS3.7-RD</td><td>C64885</td><td>扩展库</td><td>库类型未知</td><td>C8598（B5819W 40V 1A 肖特基二极管 SOD-123，¥0.0250）</td></tr><tr><td>D5</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.8-W1.3-LS2.5-RD</td><td>C2128</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D8</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.8-W1.3-LS2.5-RD</td><td>C2128</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D9</td><td>={Manufacturer Part}</td><td>-</td><td>USON-10_L2.5-W1.0-P0.50-BL</td><td>C138714</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D11</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-523F_L1.2-W0.8-LS1.7-RD</td><td>C268188</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D12</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-523F_L1.2-W0.8-LS1.7-RD</td><td>C268188</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D15</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.7-W1.3-LS2.5-FD</td><td>C7420319</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>D16</td><td>={Manufacturer Part}</td><td>-</td><td>SOD-323_L1.8-W1.3-LS2.5-RD</td><td>C2128</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>F1</td><td>={Manufacturer Part}</td><td>-</td><td>F1206</td><td>C2830246</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>FB1</td><td>={Manufacturer Part}</td><td>-</td><td>L0603</td><td>C85824</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>FB2</td><td>={Manufacturer Part}</td><td>-</td><td>L0603</td><td>C85824</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>FB3</td><td>={Manufacturer Part}</td><td>-</td><td>L0603</td><td>C85824</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>FPC1</td><td>={Manufacturer Part}</td><td>-</td><td>FPC-SMD_40P-P0.50_FPC-05F-40PH20</td><td>C2856812</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>H1</td><td>={Manufacturer Part}</td><td>-</td><td>HDR-TH_4P-P2.54-V-M-R2-C2-S2.54</td><td>C492419</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>H2</td><td>={Manufacturer Part}</td><td>-</td><td>HDR-TH_30P-P2.54-V-M-R2-C15-S2.54</td><td>C56496</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>H3</td><td>={Manufacturer Part}</td><td>-</td><td>HDR-TH_2P-P2.54-V-M</td><td>C2905434</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>H4</td><td>={Manufacturer Part}</td><td>-</td><td>HDR-TH_10P-P2.54-V-F-R2-C5-S2.54</td><td>C2897406</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>H5</td><td>={Manufacturer Part}</td><td>-</td><td>HDR-TH_2P-P2.54-V-M</td><td>C492401</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>IR1</td><td>={Manufacturer Part}</td><td>-</td><td>OPTO-TH_IRM-3638T</td><td>C16216</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>J1</td><td>={Manufacturer Part}</td><td>-</td><td>RJ45-TH_HR911105A</td><td>C12074</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>L1</td><td>={Value}</td><td>3.3uH</td><td>IND-SMD_L4.0-W4.0_FNR40XXS</td><td>C167870</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>L5</td><td>={Manufacturer Part}</td><td>-</td><td>L0603</td><td>C85824</td><td>Extended Part</td><td>缺参数值、扩展库</td><td>无兼容基础库</td></tr><tr><td>L6</td><td>={Value}</td><td>3.3uH</td><td>IND-SMD_L3.0-W3.0</td><td>C237449</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>MIC1</td><td>={Manufacturer Part}</td><td>-</td><td>MIC-TH_BD4.5-P1.60-D0.40-L-FD</td><td>C233315</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>PT1</td><td>={Manufacturer Part}</td><td>-</td><td>OPTO-SMD_L1.6-W0.8_XYC-PT19C-L1</td><td>C5355500</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>Q2</td><td>={Manufacturer Part}</td><td>-</td><td>SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR</td><td>C2891804</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R7</td><td>={Value}</td><td>680kΩ</td><td>R0402</td><td>C4131</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R8</td><td>={Value}</td><td>150kΩ</td><td>R0402</td><td>C25755</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R11</td><td>={Value}</td><td>12.1kΩ</td><td>R0603</td><td>C22864</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R17</td><td>={Value}</td><td>49.9Ω</td><td>R0402</td><td>C51145</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R18</td><td>={Value}</td><td>49.9Ω</td><td>R0402</td><td>C51145</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R19</td><td>={Value}</td><td>49.9Ω</td><td>R0402</td><td>C51145</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R20</td><td>={Value}</td><td>49.9Ω</td><td>R0402</td><td>C51145</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R32</td><td>={Value}</td><td>620Ω</td><td>R0603</td><td>C23220</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R70</td><td>={Value}</td><td>560kΩ</td><td>R0402</td><td>C132339</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>R89</td><td>={Value}</td><td>0Ω</td><td>R0402</td><td>-</td><td>未知</td><td>缺立创编号</td><td>C17168（0402 0Ω 1% 厚膜电阻，¥0.0022）</td></tr><tr><td>R90</td><td>={Value}</td><td>0Ω</td><td>R0402</td><td>-</td><td>未知</td><td>缺立创编号</td><td>C17168（0402 0Ω 1% 厚膜电阻，¥0.0022）</td></tr><tr><td>REST</td><td>={Manufacturer Part}</td><td>-</td><td>SW-SMD_4P-L4.2-W3.3-P2.15-LS5.1</td><td>C455282</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>REST1</td><td>={Manufacturer Part}</td><td>-</td><td>SW-SMD_4P-L4.2-W3.3-P2.15-LS5.1</td><td>C455282</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>SW3</td><td>={Manufacturer Part}</td><td>-</td><td>SW-SMD_TM-2024A</td><td>C561480</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>U1</td><td>={Manufacturer Part}</td><td>-</td><td>LQFP-176_L24.0-W24.0-P0.50-LS26.0-BL</td><td>C89597</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U2</td><td>={Manufacturer Part}</td><td>-</td><td>SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR</td><td>C79313</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U3</td><td>={Manufacturer Part}</td><td>-</td><td>TSOP-54_L22.2-W10.2-P0.80-LS11.8-BL</td><td>C62246</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U4</td><td>={Manufacturer Part}</td><td>-</td><td>SOIC-8_L5.3-W5.3-P1.27-LS8.0-BL</td><td>C97521</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U5</td><td>={Manufacturer Part}</td><td>-</td><td>SOIC-8_L5.3-W5.3-P1.27-LS8.0-BL</td><td>C97521</td><td>基础库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U7</td><td>={Manufacturer Part}</td><td>-</td><td>QFN-24_L4.0-W4.0-P0.50-BL-EP2.6</td><td>C45223</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U10</td><td>={Manufacturer Part}</td><td>-</td><td>QFN-28_L4.0-W4.0-P0.45-BL-EP</td><td>C365736</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U11</td><td>={Manufacturer Part}</td><td>-</td><td>MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL</td><td>C189961</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U12</td><td>={Manufacturer Part}</td><td>-</td><td>WIFIM-SMD_ESP32-C3-MINI-1</td><td>C2935306</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U13</td><td>={Manufacturer Part}</td><td>-</td><td>QFN-20_L3.0-W3.0-P0.40-BL-EP1.7</td><td>C915674</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U14</td><td>={Manufacturer Part}</td><td>-</td><td>QFN-24_L4.0-W4.0-P0.50-BL-EP2.7</td><td>C24112</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U15</td><td>={Manufacturer Part}</td><td>-</td><td>DFN-4_L2.0-W2.0-P1.00-BL-EP</td><td>C2880044</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U16</td><td>={Manufacturer Part}</td><td>-</td><td>LGA-8_L2.5-W2.0-P0.65_AMP6127</td><td>C83291</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U17</td><td>={Manufacturer Part}</td><td>-</td><td>lga-16_l3.0-w3.0-p0.50-bl_sq</td><td>C976032</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>U20</td><td>={Manufacturer Part}</td><td>-</td><td>SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR</td><td>C157668</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>U21</td><td>={Manufacturer Part}</td><td>-</td><td>SC-70-5_L2.0-W1.3-P0.65-LS2.1-BR</td><td>C3034127</td><td>Extended Part</td><td>扩展库</td><td>无兼容基础库</td></tr><tr><td>USB1</td><td>={Manufacturer Part}</td><td>-</td><td>USB-C-SMD_TYPEC-304J-BCP16</td><td>C2835315</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>USB2</td><td>={Manufacturer Part}</td><td>-</td><td>TYPE-C-SMD_TYPE-C-6P</td><td>C668623</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>X2</td><td>={Value}</td><td>25MHz</td><td>OSC-SMD_4P-L3.2-W2.5-BL</td><td>C13740</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr><tr><td>X3</td><td>={Value}</td><td>25MHz</td><td>OSC-SMD_4P-L3.2-W2.5-BL</td><td>C13740</td><td>扩展库</td><td>库类型未知</td><td>无兼容基础库</td></tr></tbody></table><h3 style="font-size:14.5px;margin:14px 0 4px">基础库平替明细</h3>
+  <table><thead><tr><th>原料号</th><th>原器件</th><th>建议料号</th><th>建议器件</th><th>涉及位号</th></tr></thead><tbody>
+  <tr><td>C92490</td><td>={Value} 100nF</td><td>C14663</td><td>0603 100nF 50V X7R 贴片电容</td><td>C1、C2、C3、C4、C5、C6、C7、C8、C9、C10、C11、C12、C13、C14、C15、C16、C17、C18、C19、C29、C30、C31、C32、C33、C34、C35、C36、C37、C42、C43、C44、C46、C47、C55、C67、C76、C78、C81、C82、C85、C88、C89、C92、C93、C95、C97、C98、C99、C102、C103、C113、C117、C125</td></tr><tr><td>C109456</td><td>={Value} 4.7uF</td><td>C19666</td><td>0603 4.7uF 16V X5R 贴片电容</td><td>C25、C100</td></tr><tr><td>C519560</td><td>={Value} 1uF</td><td>C15849</td><td>0603 1uF 50V X5R 贴片电容</td><td>C45、C71、C72、C73、C74、C91、C111、C119、C120、C126</td></tr><tr><td>C1545</td><td>={Value} 10pF</td><td>C32949</td><td>0402 10pF 50V C0G 贴片电容</td><td>C51、C52、C53、C54</td></tr><tr><td>C326057</td><td>={Value} 10uF</td><td>C96446</td><td>0603 10uF 25V X5R 贴片电容</td><td>C56、C66、C68、C75、C77、C79、C80、C84、C86、C90、C110、C112</td></tr><tr><td>C389113</td><td>={Value} 10nF</td><td>C57112</td><td>0603 10nF 50V X7R 贴片电容</td><td>C83、C94、C96</td></tr><tr><td>C60133</td><td>={Value} 10nF</td><td>C15195</td><td>0402 10nF 50V X7R 贴片电容</td><td>C121</td></tr><tr><td>C131394</td><td>={Value} 100nF</td><td>C307331</td><td>0402 100nF 50V X7R 贴片电容</td><td>C122、C123、C124</td></tr><tr><td>C64885</td><td>={Manufacturer Part}</td><td>C8598</td><td>B5819W 40V 1A 肖特基二极管 SOD-123</td><td>D3</td></tr><tr><td>(空)</td><td>={Value} 0Ω</td><td>C17168</td><td>0402 0Ω 1% 厚膜电阻</td><td>R89、R90</td></tr></tbody></table>
+  <p class="muted">估算口径：嘉立创 SMT 扩展库换料费按每颗唯一扩展物料 ¥3 估算（实际以官方当次报价为准）；1k 片参考单价（人民币，含税，仅用于估算对比）。</p>
+  <p class="muted">字典来源：official-verified: LIB_Device.getByLcscIds (lceda-pro 4.1.128)（46 条，更新于 2026-12-15）。所有条目已通过本机官方客户端 LIB_Device.getByLcscIds 逐颗核验（verified=true 表示器件名称/封装/规格/基础库属性与官方客户端一致）；price 仍为千片参考单价（接口未返回价格），下单前请在立创商城/嘉立创 SMT 页面确认价格与库存。</p>
+</section>
+<section>
+  <h2>ECO 修改清单</h2>
+  <table>
+    <thead><tr><th>#</th><th>类型</th><th>对象</th><th>说明</th><th>结果</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>set-value</code></td><td>L5</td><td>L5（={Manufacturer Part}，L0603）当前值为空 → 写入 &quot;&quot;</td><td>（未执行）</td></tr><tr><td>2</td><td><code>set-lcsc</code></td><td>C1</td><td>C1（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>3</td><td><code>set-lcsc</code></td><td>C2</td><td>C2（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>4</td><td><code>set-lcsc</code></td><td>C3</td><td>C3（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>5</td><td><code>set-lcsc</code></td><td>C4</td><td>C4（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>6</td><td><code>set-lcsc</code></td><td>C5</td><td>C5（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>7</td><td><code>set-lcsc</code></td><td>C6</td><td>C6（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>8</td><td><code>set-lcsc</code></td><td>C7</td><td>C7（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>9</td><td><code>set-lcsc</code></td><td>C8</td><td>C8（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>10</td><td><code>set-lcsc</code></td><td>C9</td><td>C9（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>11</td><td><code>set-lcsc</code></td><td>C10</td><td>C10（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>12</td><td><code>set-lcsc</code></td><td>C11</td><td>C11（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>13</td><td><code>set-lcsc</code></td><td>C12</td><td>C12（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>14</td><td><code>set-lcsc</code></td><td>C13</td><td>C13（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>15</td><td><code>set-lcsc</code></td><td>C14</td><td>C14（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>16</td><td><code>set-lcsc</code></td><td>C15</td><td>C15（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>17</td><td><code>set-lcsc</code></td><td>C16</td><td>C16（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>18</td><td><code>set-lcsc</code></td><td>C17</td><td>C17（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>19</td><td><code>set-lcsc</code></td><td>C18</td><td>C18（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>20</td><td><code>set-lcsc</code></td><td>C19</td><td>C19（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>21</td><td><code>set-lcsc</code></td><td>C25</td><td>C25（={Value} 4.7uF）原编号 C109456（Extended Part） → C19666（0603 4.7uF 16V X5R 贴片电容，同封装 0603、同容值 4.7uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>22</td><td><code>set-lcsc</code></td><td>C29</td><td>C29（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>23</td><td><code>set-lcsc</code></td><td>C30</td><td>C30（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>24</td><td><code>set-lcsc</code></td><td>C31</td><td>C31（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>25</td><td><code>set-lcsc</code></td><td>C32</td><td>C32（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>26</td><td><code>set-lcsc</code></td><td>C33</td><td>C33（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>27</td><td><code>set-lcsc</code></td><td>C34</td><td>C34（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>28</td><td><code>set-lcsc</code></td><td>C35</td><td>C35（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>29</td><td><code>set-lcsc</code></td><td>C36</td><td>C36（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>30</td><td><code>set-lcsc</code></td><td>C37</td><td>C37（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>31</td><td><code>set-lcsc</code></td><td>C42</td><td>C42（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>32</td><td><code>set-lcsc</code></td><td>C43</td><td>C43（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>33</td><td><code>set-lcsc</code></td><td>C44</td><td>C44（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>34</td><td><code>set-lcsc</code></td><td>C45</td><td>C45（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>35</td><td><code>set-lcsc</code></td><td>C46</td><td>C46（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>36</td><td><code>set-lcsc</code></td><td>C47</td><td>C47（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>37</td><td><code>set-lcsc</code></td><td>C51</td><td>C51（={Value} 10pF）原编号 C1545（Extended Part） → C32949（0402 10pF 50V C0G 贴片电容，同封装 0402、同容值 10pF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>38</td><td><code>set-lcsc</code></td><td>C52</td><td>C52（={Value} 10pF）原编号 C1545（Extended Part） → C32949（0402 10pF 50V C0G 贴片电容，同封装 0402、同容值 10pF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>39</td><td><code>set-lcsc</code></td><td>C53</td><td>C53（={Value} 10pF）原编号 C1545（Extended Part） → C32949（0402 10pF 50V C0G 贴片电容，同封装 0402、同容值 10pF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>40</td><td><code>set-lcsc</code></td><td>C54</td><td>C54（={Value} 10pF）原编号 C1545（Extended Part） → C32949（0402 10pF 50V C0G 贴片电容，同封装 0402、同容值 10pF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>41</td><td><code>set-lcsc</code></td><td>C55</td><td>C55（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>42</td><td><code>set-lcsc</code></td><td>C56</td><td>C56（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>43</td><td><code>set-lcsc</code></td><td>C66</td><td>C66（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>44</td><td><code>set-lcsc</code></td><td>C67</td><td>C67（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>45</td><td><code>set-lcsc</code></td><td>C68</td><td>C68（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>46</td><td><code>set-lcsc</code></td><td>C71</td><td>C71（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>47</td><td><code>set-lcsc</code></td><td>C72</td><td>C72（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>48</td><td><code>set-lcsc</code></td><td>C73</td><td>C73（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>49</td><td><code>set-lcsc</code></td><td>C74</td><td>C74（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>50</td><td><code>set-lcsc</code></td><td>C75</td><td>C75（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>51</td><td><code>set-lcsc</code></td><td>C76</td><td>C76（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>52</td><td><code>set-lcsc</code></td><td>C77</td><td>C77（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>53</td><td><code>set-lcsc</code></td><td>C78</td><td>C78（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>54</td><td><code>set-lcsc</code></td><td>C79</td><td>C79（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>55</td><td><code>set-lcsc</code></td><td>C80</td><td>C80（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>56</td><td><code>set-lcsc</code></td><td>C81</td><td>C81（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>57</td><td><code>set-lcsc</code></td><td>C82</td><td>C82（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>58</td><td><code>set-lcsc</code></td><td>C83</td><td>C83（={Value} 10nF）原编号 C389113（Extended Part） → C57112（0603 10nF 50V X7R 贴片电容，同封装 0603、同容值 10nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>59</td><td><code>set-lcsc</code></td><td>C84</td><td>C84（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>60</td><td><code>set-lcsc</code></td><td>C85</td><td>C85（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>61</td><td><code>set-lcsc</code></td><td>C86</td><td>C86（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>62</td><td><code>set-lcsc</code></td><td>C88</td><td>C88（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>63</td><td><code>set-lcsc</code></td><td>C89</td><td>C89（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>64</td><td><code>set-lcsc</code></td><td>C90</td><td>C90（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>65</td><td><code>set-lcsc</code></td><td>C91</td><td>C91（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>66</td><td><code>set-lcsc</code></td><td>C92</td><td>C92（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>67</td><td><code>set-lcsc</code></td><td>C93</td><td>C93（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>68</td><td><code>set-lcsc</code></td><td>C94</td><td>C94（={Value} 10nF）原编号 C389113（Extended Part） → C57112（0603 10nF 50V X7R 贴片电容，同封装 0603、同容值 10nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>69</td><td><code>set-lcsc</code></td><td>C95</td><td>C95（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>70</td><td><code>set-lcsc</code></td><td>C96</td><td>C96（={Value} 10nF）原编号 C389113（Extended Part） → C57112（0603 10nF 50V X7R 贴片电容，同封装 0603、同容值 10nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>71</td><td><code>set-lcsc</code></td><td>C97</td><td>C97（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>72</td><td><code>set-lcsc</code></td><td>C98</td><td>C98（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>73</td><td><code>set-lcsc</code></td><td>C99</td><td>C99（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>74</td><td><code>set-lcsc</code></td><td>C100</td><td>C100（={Value} 4.7uF）原编号 C109456（Extended Part） → C19666（0603 4.7uF 16V X5R 贴片电容，同封装 0603、同容值 4.7uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>75</td><td><code>set-lcsc</code></td><td>C102</td><td>C102（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>76</td><td><code>set-lcsc</code></td><td>C103</td><td>C103（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>77</td><td><code>set-lcsc</code></td><td>C110</td><td>C110（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>78</td><td><code>set-lcsc</code></td><td>C111</td><td>C111（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>79</td><td><code>set-lcsc</code></td><td>C112</td><td>C112（={Value} 10uF）原编号 C326057（Extended Part） → C96446（0603 10uF 25V X5R 贴片电容，同封装 0603、同容值 10uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>80</td><td><code>set-lcsc</code></td><td>C113</td><td>C113（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>81</td><td><code>set-lcsc</code></td><td>C117</td><td>C117（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>82</td><td><code>set-lcsc</code></td><td>C119</td><td>C119（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>83</td><td><code>set-lcsc</code></td><td>C120</td><td>C120（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>84</td><td><code>set-lcsc</code></td><td>C121</td><td>C121（={Value} 10nF）原编号 C60133（Extended Part） → C15195（0402 10nF 50V X7R 贴片电容，同封装 0402、同容值 10nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>85</td><td><code>set-lcsc</code></td><td>C122</td><td>C122（={Value} 100nF）原编号 C131394（Extended Part） → C307331（0402 100nF 50V X7R 贴片电容，同封装 0402、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>86</td><td><code>set-lcsc</code></td><td>C123</td><td>C123（={Value} 100nF）原编号 C131394（Extended Part） → C307331（0402 100nF 50V X7R 贴片电容，同封装 0402、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>87</td><td><code>set-lcsc</code></td><td>C124</td><td>C124（={Value} 100nF）原编号 C131394（Extended Part） → C307331（0402 100nF 50V X7R 贴片电容，同封装 0402、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>88</td><td><code>set-lcsc</code></td><td>C125</td><td>C125（={Value} 100nF）原编号 C92490（Extended Part） → C14663（0603 100nF 50V X7R 贴片电容，同封装 0603、同容值 100nF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>89</td><td><code>set-lcsc</code></td><td>C126</td><td>C126（={Value} 1uF）原编号 C519560（Extended Part） → C15849（0603 1uF 50V X5R 贴片电容，同封装 0603、同容值 1uF 的基础库电容）</td><td>（未执行）</td></tr><tr><td>90</td><td><code>set-lcsc</code></td><td>D3</td><td>D3（={Manufacturer Part} ）原编号 C64885（扩展库） → C8598（B5819W 40V 1A 肖特基二极管 SOD-123，同封装 SOD-123、型号/别名命中 ={Manufacturer Part} 的基础库器件）</td><td>（未执行）</td></tr><tr><td>91</td><td><code>set-lcsc</code></td><td>R89</td><td>R89（={Value} 0Ω）缺立创编号 → C17168（0402 0Ω 1% 厚膜电阻，同封装 0402、同阻值 0Ω 的基础库电阻）</td><td>（未执行）</td></tr><tr><td>92</td><td><code>set-lcsc</code></td><td>R90</td><td>R90（={Value} 0Ω）缺立创编号 → C17168（0402 0Ω 1% 厚膜电阻，同封装 0402、同阻值 0Ω 的基础库电阻）</td><td>（未执行）</td></tr><tr><td>93</td><td><code>add-i2c-pullup</code></td><td>IIC_SCL</td><td>网络 IIC_SCL 无上拉 → 从 OLED1.SCL 引出 4.7kΩ 到 3V3</td><td>（未执行）</td></tr><tr><td>94</td><td><code>add-i2c-pullup</code></td><td>IIC_SDA</td><td>网络 IIC_SDA 无上拉 → 从 OLED1.SDA 引出 4.7kΩ 到 3V3</td><td>（未执行）</td></tr></tbody>
+  </table>
+</section>
+<section>
+  <h2>备份、同步与回滚</h2>
+  
+  
+  
+</section>
+<section>
+  <h2>安全修改护栏（不可动项）</h2>
+  <ul>
+    <li><b>修改前整目录快照</b>：每次 --apply 前把 .eprj3 所在目录完整复制到 data/backups/ 并导出改前 PNG；.eprj3 是目录清单，快照必须整目录。</li>
+    <li><b>样本工程只读</b>：仓库内 _test/demo 等样本工程保持只读；注入故障、执行修复只在副本上进行，回滚只需用备份目录覆盖。</li>
+    <li><b>PCB 不一致不强行同步</b>：修复前官方 PCB DRC 存在 Netlist Error / Import Changes 时，拒绝自动 importChanges，只在报告里标注“待手动更新 PCB”。</li>
+    <li><b>不触碰用户会话</b>：只关闭本进程 open 出来的 session（sessionId 登记校验）；origin:user 会话一律拒绝操作。</li>
+    <li><b>仅操作已校验对象</b>：补丁类型走白名单、参数在 apply 前校验，目标位号/网络必须存在于当前 ProjectIR；校验失败发生在快照与任何写入之前，未知补丁类型直接拒绝。</li>
+  </ul>
+  <p class="muted">本报告由 jlc-eda-guard 确定性引擎生成；所有 API 调用均经过本机 lceda-pro CLI，未猜测接口。</p>
+</section></main>
+</body>
+</html>

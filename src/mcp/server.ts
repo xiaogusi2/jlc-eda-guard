@@ -5,8 +5,9 @@
  *   inspect_project / run_rules / audit_bom / plan_eco / apply_eco / explain_project
  */
 import { createInterface } from "node:readline";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { LcedaClient } from "../eda-bridge/client.js";
 import { loadDotEnv } from "../agent/dotenv.js";
 import { analyzeProject } from "../agent/explain.js";
@@ -17,7 +18,21 @@ import { buildComparison } from "../report/compare.js";
 import { renderHtmlReport } from "../report/html.js";
 import { reportToMarkdown } from "../report/markdown.js";
 
-const SERVER_INFO = { name: "jlc-eda-guard", version: "0.3.0" };
+function packageVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8")) as { version?: unknown };
+    return typeof pkg.version === "string" && pkg.version !== "" ? pkg.version : "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+const SERVER_INFO = { name: "jlc-eda-guard", version: packageVersion() };
+
+/** 写入门禁：仅服务端显式开启（环境变量 JLC_EDA_ALLOW_APPLY=1 或启动参数 --allow-apply）才允许 apply_eco。 */
+function applyWriteAllowed(): boolean {
+  return process.env.JLC_EDA_ALLOW_APPLY === "1" || process.argv.includes("--allow-apply");
+}
 
 const TOOLS = [
   {
@@ -58,6 +73,7 @@ const TOOLS = [
       properties: {
         project: { type: "string" },
         includeCircuitRepair: { type: "boolean", description: "是否包含新增器件类补丁（默认 true）" },
+        autoValues: { type: "boolean", description: "缺参数值时是否自动写入推断值（默认 false，只给建议）" },
         noCache: { type: "boolean" },
       },
       required: ["project"],
@@ -65,13 +81,19 @@ const TOOLS = [
   },
   {
     name: "apply_eco",
-    description: "执行 ECO 修复：自动备份目录 + 前后截图 + 补丁 + 复检 + 对比报告 + HTML。必须显式传 confirm=true。",
+    description:
+      "执行 ECO 修复：自动备份目录 + 前后截图 + 补丁 + 复检 + 对比报告 + HTML。必须显式传 confirm=true，且服务端需开启 JLC_EDA_ALLOW_APPLY=1 或 --allow-apply；未开启时只能调用 plan_eco 预览。",
     inputSchema: {
       type: "object",
       properties: {
         project: { type: "string" },
         confirm: { type: "boolean", description: "必须为 true 才会修改工程" },
         includeCircuitRepair: { type: "boolean" },
+        autoValues: { type: "boolean", description: "缺参数值时是否自动写入推断值（默认 false，只给建议）" },
+        forceBackup: {
+          type: "boolean",
+          description: "工程目录含多个 .eprj3 或超出备份预算时需显式确认强制备份（公共目录仍拒绝）",
+        },
         noCache: { type: "boolean" },
       },
       required: ["project", "confirm"],
@@ -98,6 +120,8 @@ interface ToolArgs {
   includeCircuitRepair?: unknown;
   confirm?: unknown;
   question?: unknown;
+  autoValues?: unknown;
+  forceBackup?: unknown;
 }
 
 function getProject(args: ToolArgs): string {
@@ -142,21 +166,36 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
   }
   if (name === "plan_eco") {
     const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
-    const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, { projectPath, includeCircuitRepair });
+    const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, {
+      projectPath,
+      includeCircuitRepair,
+      autoValues: args.autoValues === true,
+    });
     return { plan, dryRun: true };
   }
   if (name === "explain_project") {
     const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
-    const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, { projectPath, includeCircuitRepair });
+    const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, {
+      projectPath,
+      includeCircuitRepair,
+      autoValues: args.autoValues === true,
+    });
     const input = { projectPath, run: outcome.run, bom: outcome.bom, plan };
     return analyzeProject(
       typeof args.question === "string" ? { ...input, question: args.question } : input,
     );
   }
   if (name === "apply_eco") {
+    if (!applyWriteAllowed()) {
+      throw new Error("已禁用写入，只能调用 plan_eco 预览：请服务端设置 JLC_EDA_ALLOW_APPLY=1 或使用 --allow-apply 启动。");
+    }
     if (args.confirm !== true) throw new Error("apply_eco 会修改工程文件：必须显式传 confirm=true（建议先用 plan_eco 预览）");
     const before = await inspectProject(client, projectPath, { noCache, onProgress: log });
-    const plan = buildEcoPlan(before.ir, before.bom, before.run, { projectPath, includeCircuitRepair });
+    const plan = buildEcoPlan(before.ir, before.bom, before.run, {
+      projectPath,
+      includeCircuitRepair,
+      autoValues: args.autoValues === true,
+    });
     if (plan.patches.length === 0) {
       return { modified: false, message: "没有可执行的 ECO 补丁，未修改工程。", before: summarizeReport(before.report), plan };
     }
@@ -166,6 +205,7 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
       onProgress: log,
       syncPcb: isPcbConsistentWithSchematic(before.ir),
       beforeIr: before.ir,
+      snapshot: { allowWide: args.forceBackup === true },
     });
     const after = await inspectProject(client, projectPath, { noCache: true, onProgress: log });
     const comparison = buildComparison(before.report, after.report, plan, apply);
@@ -216,6 +256,17 @@ function enqueue(task: () => Promise<void>): void {
   queue = queue.then(task).catch((error: unknown) => {
     process.stderr.write(`[mcp] 内部错误：${(error as Error).message}\n`);
   });
+}
+
+/** initialize / ping / tools/list / notifications 不属于执行类请求，无需排队。 */
+function isFastRequest(line: string): boolean {
+  try {
+    const message = JSON.parse(line) as { method?: unknown };
+    const method = typeof message.method === "string" ? message.method : "";
+    return method === "initialize" || method === "ping" || method === "tools/list" || method.startsWith("notifications/");
+  } catch {
+    return true;
+  }
 }
 
 async function handleMessage(line: string): Promise<void> {
@@ -279,7 +330,9 @@ function main(): void {
   rl.on("line", (line) => {
     const trimmed = line.trim();
     if (!trimmed) return;
-    enqueue(() => handleMessage(trimmed));
+    // 协议控制类请求直接响应，不排在进行中的长任务（inspect/plan/apply）之后
+    if (isFastRequest(trimmed)) void handleMessage(trimmed);
+    else enqueue(() => handleMessage(trimmed));
   });
   rl.on("close", () => {
     void queue.then(() => process.exit(0));
@@ -287,7 +340,9 @@ function main(): void {
   process.stderr.write(`[mcp] ${SERVER_INFO.name} ${SERVER_INFO.version} 已启动（stdio）\n`);
 }
 
-main();
+const isEntry =
+  process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+if (isEntry) main();
 
 // 保留给将来单元测试的导出
-export { TOOLS, callTool };
+export { TOOLS, callTool, handleMessage, isFastRequest, applyWriteAllowed, SERVER_INFO };

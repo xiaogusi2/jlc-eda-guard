@@ -9,9 +9,10 @@
  *
  * 单位：PCB 侧原生单位是 mil，这里统一换算成 mm（×0.0254）。
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { LcedaClient, LcedaSession } from "../eda-bridge/client.js";
+import { projectFingerprint } from "../core/project-scope.js";
 import { buildExtractionScript } from "./extract-script.js";
 import type {
   ComponentIR,
@@ -108,6 +109,14 @@ export interface ExtractOptions {
   onProgress?: (message: string) => void;
 }
 
+/** 缓存 schema 版本：读取时版本不符或 sourcePath 不一致直接丢弃重提。 */
+export const IR_CACHE_SCHEMA_VERSION = 2;
+
+interface CachedIrFile extends ExtractResult {
+  schemaVersion: number;
+  sourcePath: string;
+}
+
 export interface ExtractResult {
   ir: ProjectIR;
   /** 本次使用的网表 JSON 路径（调试用） */
@@ -129,11 +138,35 @@ export async function extractProjectIR(
   if (!existsSync(absPath)) throw new Error(`工程文件不存在：${absPath}`);
 
   const cacheDir = options.cacheDir ?? join(client.workDir, "ir-cache");
-  const cachePath = cacheKeyPath(absPath, cacheDir);
-  if (!options.noCache && existsSync(cachePath)) {
-    options.onProgress?.(`[ir] 命中缓存 ${cachePath}`);
-    const cached = JSON.parse(readFileSync(cachePath, "utf8")) as ExtractResult;
-    return { ...cached, cachePath, fromCache: true };
+  let fingerprint: string | null = null;
+  try {
+    fingerprint = projectFingerprint(absPath);
+  } catch (error) {
+    options.onProgress?.(`[ir] 跳过缓存（${(error as Error).message}）`);
+  }
+  const cachePath = fingerprint ? cacheKeyPath(absPath, fingerprint, cacheDir) : "";
+  if (!options.noCache && cachePath && existsSync(cachePath)) {
+    try {
+      const cached = JSON.parse(readFileSync(cachePath, "utf8")) as Partial<CachedIrFile>;
+      if (
+        cached.schemaVersion === IR_CACHE_SCHEMA_VERSION &&
+        cached.sourcePath === absPath &&
+        cached.ir &&
+        Array.isArray(cached.ir.components) &&
+        Array.isArray(cached.ir.nets)
+      ) {
+        options.onProgress?.(`[ir] 命中缓存 ${cachePath}`);
+        return {
+          ir: cached.ir,
+          netlistPath: cached.netlistPath ?? "",
+          cachePath,
+          fromCache: true,
+        };
+      }
+      options.onProgress?.("[ir] 缓存 schemaVersion / sourcePath 不匹配，丢弃并重新提取");
+    } catch {
+      options.onProgress?.("[ir] 缓存文件损坏，丢弃并重新提取");
+    }
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -162,10 +195,19 @@ export async function extractProjectIR(
   const netlist = JSON.parse(readFileSync(netlistPath, "utf8").replace(/^\uFEFF/, "")) as NetlistFile;
   const ir = buildProjectIR(absPath, raw, netlist);
 
-  mkdirSync(cacheDir, { recursive: true });
   const result: ExtractResult = { ir, netlistPath, cachePath, fromCache: false };
-  writeFileSync(cachePath, JSON.stringify(result, null, 2), "utf8");
-  options.onProgress?.(`[ir] 完成：${ir.components.length} 器件 / ${ir.nets.length} 网络 / 缓存 ${cachePath}`);
+  if (cachePath) {
+    mkdirSync(cacheDir, { recursive: true });
+    const cacheFile: CachedIrFile = {
+      ...result,
+      schemaVersion: IR_CACHE_SCHEMA_VERSION,
+      sourcePath: absPath,
+    };
+    writeFileSync(cachePath, JSON.stringify(cacheFile, null, 2), "utf8");
+  }
+  options.onProgress?.(
+    `[ir] 完成：${ir.components.length} 器件 / ${ir.nets.length} 网络 / 缓存 ${cachePath || "（未启用）"}`,
+  );
   return result;
 }
 
@@ -394,10 +436,9 @@ function unique<T>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
-function cacheKeyPath(projectPath: string, cacheDir: string): string {
-  const mtime = statSync(projectPath).mtimeMs.toString();
+export function cacheKeyPath(projectPath: string, fingerprint: string, cacheDir: string): string {
   const safe = basename(projectPath).replace(/[^A-Za-z0-9._-]/g, "_");
-  return join(cacheDir, `${safe}-${mtime}.json`);
+  return join(cacheDir, `${safe}-${fingerprint}.json`);
 }
 
 function toPosix(path: string): string {

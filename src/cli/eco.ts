@@ -21,6 +21,8 @@ interface EcoOptions {
   outDir: string;
   noCache: boolean;
   includeCircuitRepair: boolean;
+  forceBackup: boolean;
+  autoValues: boolean;
 }
 
 function parseArgs(argv: readonly string[]): EcoOptions {
@@ -30,6 +32,8 @@ function parseArgs(argv: readonly string[]): EcoOptions {
     outDir: join(process.cwd(), "data", "tmp", "reports"),
     noCache: false,
     includeCircuitRepair: true,
+    forceBackup: false,
+    autoValues: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? "";
@@ -53,6 +57,12 @@ function parseArgs(argv: readonly string[]): EcoOptions {
       case "--only-bom":
         options.includeCircuitRepair = false;
         break;
+      case "--force-backup":
+        options.forceBackup = true;
+        break;
+      case "--auto-values":
+        options.autoValues = true;
+        break;
       case "--help":
       case "-h":
         printHelp();
@@ -71,11 +81,13 @@ function parseArgs(argv: readonly string[]): EcoOptions {
 function printHelp(): void {
   process.stdout.write(
     [
-      "用法：npm run eco -- --project <工程.eprj3> [--dry-run] [--apply] [--only-bom] [--no-cache] [--out-dir dir]",
+      "用法：npm run eco -- --project <工程.eprj3> [--dry-run] [--apply] [--only-bom] [--no-cache] [--out-dir dir] [--force-backup] [--auto-values]",
       "",
       "默认 dry-run：输出修改清单，不改工程。",
       "--apply：备份 + 改前截图 + 执行补丁 + 改后截图 + 复检对比报告。",
       "--only-bom：只做属性/BOM 平替写入，不新增器件。",
+      "--force-backup：工程目录含多个 .eprj3 或超出备份预算（>2000 文件 / >500MB）时，手动确认强制备份（公共目录仍拒绝）。",
+      "--auto-values：缺参数值时不再只写建议，而是自动把推断值写入工程（需人工确认）。",
     ].join("\n") + "\n",
   );
 }
@@ -100,7 +112,11 @@ async function main(): Promise<void> {
   const run = runRules(ir);
   const bom = auditBom(ir);
   const before = buildReport(ir, run, bom);
-  const plan = buildEcoPlan(ir, bom, run, { projectPath, includeCircuitRepair: options.includeCircuitRepair });
+  const plan = buildEcoPlan(ir, bom, run, {
+    projectPath,
+    includeCircuitRepair: options.includeCircuitRepair,
+    autoValues: options.autoValues,
+  });
 
   mkdirSync(options.outDir, { recursive: true });
   const stem = `${basename(projectPath, ".eprj3")}-${timestamp()}`;
@@ -135,6 +151,7 @@ async function main(): Promise<void> {
     onProgress: log,
     syncPcb: pcbWasConsistent,
     beforeIr: ir,
+    snapshot: { allowWide: options.forceBackup },
   });
 
   const afterReport = await inspect(client, projectPath, true);

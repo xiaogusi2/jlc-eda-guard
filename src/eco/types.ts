@@ -13,6 +13,8 @@ export interface EcoPatch {
   /** 期望复检后消失的问题 */
   fixExpectation: string;
   params: Record<string, string | number>;
+  /** 自动推断值的可信度（仅 --auto-values 生成 set-value 时出现，0~1） */
+  confidence?: number;
 }
 
 export interface EcoPlan {
@@ -24,6 +26,10 @@ export interface EcoPlan {
     total: number;
     byKind: Record<string, number>;
   };
+  /** 不做自动修改、仅作为报告建议的值（例如缺值的去耦电容） */
+  suggestions?: Array<{ designator: string; value: string; reason: string }>;
+  /** 未能自动处理的原因说明（例如找不到可信的局部电源网络） */
+  notes?: string[];
 }
 
 export interface EcoPatchResult {
@@ -40,6 +46,14 @@ export interface EcoSnapshot {
   backupDir: string;
   createdAt: string;
   files: number;
+  /** 本次快照后按保留策略清理掉的旧备份数量 */
+  pruned?: number;
+}
+
+export interface SnapshotOptions {
+  allowWide?: boolean;
+  maxFiles?: number;
+  maxBytes?: number;
 }
 
 export interface EcoPcbSyncResult {

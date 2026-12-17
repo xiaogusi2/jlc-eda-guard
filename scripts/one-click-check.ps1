@@ -1,4 +1,4 @@
-﻿param(
+param(
   [Parameter(Position = 0)]
   [string]$ProjectPath = ""
 )
@@ -60,9 +60,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "node_modules\tsx\package.
   }
 }
 
-$reportDir = Join-Path $repoRoot "data\tmp\reports"
-New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
-$logPath = Join-Path $reportDir "one-click-last.log"
+$runStamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$outDir = Join-Path $repoRoot ("data\tmp\one-click-" + $runStamp)
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+$logPath = Join-Path $outDir "one-click-last.log"
+$reportPath = Join-Path $outDir "report.html"
 
 Write-Host ""
 Write-Host "正在体检：$ProjectPath"
@@ -71,7 +73,7 @@ Write-Host ""
 
 $outputLines = @()
 try {
-  $outputLines = & npm.cmd run copilot -- --project $ProjectPath --dry-run --no-ai --no-vision *>&1 | ForEach-Object {
+  $outputLines = & npm.cmd run copilot -- --project $ProjectPath --dry-run --no-ai --no-vision --out-dir $outDir *>&1 | ForEach-Object {
     $line = "$_"
     Write-Host $line
     $line
@@ -96,21 +98,16 @@ if ($exitCode -ne 0) {
   Pause-Exit 1
 }
 
-$report = $null
-$copilotDir = Join-Path $repoRoot "data\tmp\copilot"
-if (Test-Path -LiteralPath $copilotDir) {
-  $report = Get-ChildItem -LiteralPath $copilotDir -Recurse -Filter "report.html" -File |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object -First 1
-}
-
-if ($report) {
+if (Test-Path -LiteralPath $reportPath) {
   Write-Host ""
   Write-Host "体检完成，正在打开报告……"
-  Start-Process $report.FullName
-  Write-Host "报告：$($report.FullName)"
+  Start-Process $reportPath
+  Write-Host "报告：$reportPath"
 } else {
-  Write-Host "体检完成，但没找到 HTML 报告，请查看上面的终端输出。"
+  Write-Host ""
+  Write-Host "体检完成，但本次输出目录里没有 report.html：$reportPath"
+  Write-Host "请查看终端输出与日志：$logPath"
+  Pause-Exit 2
 }
 
 Pause-Exit 0

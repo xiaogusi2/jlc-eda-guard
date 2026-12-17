@@ -33,6 +33,23 @@ export function netOf(ir: ProjectIR, name: string): NetIR | undefined {
   return ir.nets.find((n) => n.name === name);
 }
 
+/** 某器件通过引脚连接到的所有不同网络（用于判断电阻两端拓扑；无法确定时返回空/单元素）。 */
+export function componentNets(ir: ProjectIR, designator: string): string[] {
+  const names: string[] = [];
+  for (const net of ir.nets) {
+    if (net.connections.some((p) => p.designator === designator)) names.push(net.name);
+  }
+  return names;
+}
+
+/** 某器件连接到指定网络的引脚引用列表，如 ["U1.1"] */
+export function pinsOnNet(ir: ProjectIR, designator: string, netName: string): string[] {
+  const net = ir.nets.find((n) => n.name === netName);
+  return (net?.connections ?? [])
+    .filter((p) => p.designator === designator)
+    .map((p) => `${p.designator}.${p.pinNumber}`);
+}
+
 /** 引脚引用 -> 引脚名（从网表来，PCB 侧只有引脚号时用） */
 export function buildPinNameIndex(ir: ProjectIR): Map<string, string> {
   const index = new Map<string, string>();

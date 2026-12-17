@@ -38,6 +38,8 @@ interface CopilotOptions {
   ai: boolean;
   vision: boolean;
   aiCheck: boolean;
+  forceBackup: boolean;
+  autoValues: boolean;
 }
 
 /** 终端-friendly 的排障清单；已规划 ECO 的条目不再打印「建议：请人工…」 */
@@ -65,6 +67,8 @@ function parseArgs(argv: readonly string[]): CopilotOptions {
     ai: true,
     vision: true,
     aiCheck: false,
+    forceBackup: false,
+    autoValues: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? "";
@@ -113,6 +117,12 @@ function parseArgs(argv: readonly string[]): CopilotOptions {
       case "--no-html":
         options.html = false;
         break;
+      case "--force-backup":
+        options.forceBackup = true;
+        break;
+      case "--auto-values":
+        options.autoValues = true;
+        break;
       case "--help":
       case "-h":
         printHelp();
@@ -134,12 +144,15 @@ function printHelp(): void {
       "用法：npm run copilot -- --project <工程.eprj3> [--desc \"中文问题描述\"] [--dry-run|--apply [--yes]]",
       "         [--interactive] [--only-bom] [--no-ai] [--no-vision] [--no-html] [--no-cache] [--out-dir dir]",
       "         [--ai-check]",
+      "         [--force-backup] [--auto-values]",
       "",
       "默认 dry-run：只生成体检报告 + 排障结论 + ECO 修改清单，不改工程。",
       "--apply：自动备份 → 改前截图 → 执行 ECO 补丁 → 改后截图 → 复检 → 前后对比 → HTML 报告（需确认；--yes 自动确认）。",
       "--interactive：命令行对话模式（配置 AI_API_KEY 时启用自然语言 Tool Calling，无 Key 时本地确定性兜底）。",
       "--ai-check：真实 AI 联调（不修改工程）：语义审图 + 当前原理图截图视觉复核，输出 ai-review.json / ai-vision.json 与含 AI 板块的 report.html。",
       "AI 环境变量：AI_BASE_URL / AI_API_KEY / AI_MODEL（OpenAI 兼容接口；未配置或调用失败自动降级）；可在工作目录 .env 中配置（见 .env.example）。",
+      "--force-backup：工程目录含多个 .eprj3 或超出备份预算（>2000 文件 / >500MB）时，手动确认强制备份（公共目录仍拒绝）。",
+      "--auto-values：缺参数值时把推断值写入工程（默认仅在报告中给出建议值，不自动修改）。",
       "交付物默认打包到 data/tmp/copilot/<工程名>-<时间戳>/。",
     ].join("\n") + "\n",
   );
@@ -202,15 +215,33 @@ async function doInspect(client: LcedaClient, projectPath: string, noCache: bool
 }
 
 function buildPlan(stateProbe: InspectOutcome, projectPath: string, includeCircuitRepair: boolean): EcoPlan {
-  return buildEcoPlan(stateProbe.ir, stateProbe.bom, stateProbe.run, { projectPath, includeCircuitRepair });
+  return buildPlanFor(stateProbe, projectPath, includeCircuitRepair, false);
 }
 
-async function confirmApply(count: number, description: string): Promise<boolean> {
-  if (count === 0) return false;
+function buildPlanFor(
+  stateProbe: InspectOutcome,
+  projectPath: string,
+  includeCircuitRepair: boolean,
+  autoValues: boolean,
+): EcoPlan {
+  return buildEcoPlan(stateProbe.ir, stateProbe.bom, stateProbe.run, { projectPath, includeCircuitRepair, autoValues });
+}
+
+function planSummaryLines(plan: EcoPlan): string[] {
+  return [
+    `即将执行 ${String(plan.patches.length)} 条 ECO 修改（修改前会自动整目录快照备份）：`,
+    ...plan.patches.map((p, i) => `  ${String(i + 1)}. [${p.kind}] ${p.target} —— ${p.title}`),
+  ];
+}
+
+async function confirmApply(plan: EcoPlan, description: string): Promise<boolean> {
+  if (plan.patches.length === 0) return false;
   if (!process.stdin.isTTY) return false;
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const answer = await rl.question(`即将执行 ${String(count)} 条 ECO 修改（自动备份），是否继续？[y/N] `);
+    if (description) process.stdout.write(`原始需求：${description}\n`);
+    process.stdout.write(`${planSummaryLines(plan).join("\n")}\n`);
+    const answer = await rl.question("确认执行以上修改？请输入 y 确认，其他任意输入将取消：");
     return /^y(es)?$/i.test(answer.trim());
   } finally {
     rl.close();
@@ -221,7 +252,7 @@ async function confirmApply(count: number, description: string): Promise<boolean
 async function performApply(state: CopilotState, autoConfirm: boolean): Promise<void> {
   const plan = state.planBefore.patches.length > 0 ? state.planBefore : state.planAfter ?? state.planBefore;
   if (!state.options.yes && !autoConfirm) {
-    const ok = await confirmApply(plan.patches.length, state.options.desc);
+    const ok = await confirmApply(plan, state.options.desc);
     if (!ok) {
       log("[copilot] 已取消执行（未修改工程）");
       return;
@@ -233,12 +264,13 @@ async function performApply(state: CopilotState, autoConfirm: boolean): Promise<
     onProgress: log,
     syncPcb: isPcbConsistentWithSchematic(state.before.ir),
     beforeIr: state.before.ir,
+    snapshot: { allowWide: state.options.forceBackup },
   });
   state.applyResult = applyResult;
   state.bundle.writeJson("apply.json", applyResult);
   const after = await doInspect(state.client, state.projectPath, true);
   state.after = after;
-  state.planAfter = buildPlan(after, state.projectPath, state.options.includeCircuitRepair);
+  state.planAfter = buildPlanFor(after, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
   state.comparisonMd = buildComparison(state.before.report, after.report, plan, applyResult);
   state.bundle.writeJson("after.json", after.report);
   state.bundle.writeText("report-after.md", reportToMarkdown(after.report));
@@ -429,12 +461,15 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
       appendFileSync(transcriptPath, JSON.stringify({ at: new Date().toISOString(), role: "user", text: question }) + "\n", "utf8");
       state.options.desc = question;
 
-      const wantsApply = /修复|执行|apply|修好|解决|改好|自动修/i.test(question);
+      // 仅当问题以明确的执行指令开头、且不含疑问/咨询语义时才触发确认执行
+      const wantsApply =
+        /^(请|帮我|直接|现在)?\s*(修复|执行|应用|apply|修好|改好|自动修复|自动修)/i.test(question) &&
+        !/怎么|如何|是否|能否|可以吗|为什么|？|\?/i.test(question);
       if (ai) {
         const executor = async (name: string, argsJson: string): Promise<string> => {
           if (name === "inspect_project") {
             const fresh = await doInspect(state.client, state.projectPath, true);
-            state.planAfter = buildPlan(fresh, state.projectPath, state.options.includeCircuitRepair);
+            state.planAfter = buildPlanFor(fresh, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
             return JSON.stringify({ summary: summarizeReport(fresh.report), findings: fresh.run.findings });
           }
           if (name === "audit_bom") {
@@ -452,7 +487,8 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
             }
             if (parsed.confirm !== true) return JSON.stringify({ executed: false, message: "apply_eco 需要 confirm=true；请先向用户确认。" });
             if (!state.options.yes) {
-              const answer = await rl.question("AI 请求执行 ECO 修改，确认执行？[y/N] ");
+              process.stdout.write(`AI 请求执行 ECO 修改。\n${planSummaryLines(state.planBefore).join("\n")}\n`);
+              const answer = await rl.question("确认执行以上修改？请输入 y 确认，其他任意输入将取消：");
               if (!/^y(es)?$/i.test(answer.trim())) return JSON.stringify({ executed: false, message: "用户已取消修改。" });
             }
             await performApply(state, true);
@@ -558,7 +594,7 @@ async function main(): Promise<void> {
     noCache: options.noCache,
     onProgress: log,
   });
-  const planBefore = buildPlan(before, projectPath, options.includeCircuitRepair);
+  const planBefore = buildPlanFor(before, projectPath, options.includeCircuitRepair, options.autoValues);
 
   const aiConfigured = options.ai && resolveAiConfig() !== null;
   let aiSemantic: AiResult<AiSemanticReview> | null = null;
@@ -639,7 +675,7 @@ async function main(): Promise<void> {
         if (!process.stdin.isTTY) {
           throw new Error("执行修复需要确认：非交互环境请加 --yes 自动确认（或先 --dry-run 预览）");
         }
-        const answer = await confirmApply(planBefore.patches.length, options.desc);
+        const answer = await confirmApply(planBefore, options.desc);
         if (!answer) {
           process.stdout.write("已取消执行（未修改工程）。\n");
           process.exit(0);

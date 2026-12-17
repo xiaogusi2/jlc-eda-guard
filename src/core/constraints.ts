@@ -18,7 +18,8 @@ export const SAFETY_GUARDRAILS: readonly Guardrail[] = [
   {
     id: "snapshot-before-write",
     title: "修改前整目录快照",
-    detail: "每次 --apply 前把 .eprj3 所在目录完整复制到 data/backups/ 并导出改前 PNG；.eprj3 是目录清单，快照必须整目录。",
+    detail:
+      "每次 --apply 前把 .eprj3 所在独立目录复制到 data/backups/ 并导出改前 PNG；公共目录（盘符根/主目录/桌面/文档）直接拒绝，多 .eprj3 / >2000 文件 / >500MB 需 --force-backup，排除 .git、node_modules、data、tmp、dist，并只保留最近 20 份快照。",
   },
   {
     id: "copy-only",
@@ -43,6 +44,18 @@ export const SAFETY_GUARDRAILS: readonly Guardrail[] = [
 ];
 
 const ALLOWED_KINDS = new Set(["set-value", "set-lcsc", "add-cc-pulldown", "add-i2c-pullup"]);
+/** set-value / set-lcsc 允许写入的原理图属性键（外加兼容参数键与设计器元数据） */
+const ALLOWED_PATCH_PROPERTY_KEYS = new Set([
+  "designator",
+  "reason",
+  "Value",
+  "value",
+  "Name",
+  "Supplier Part",
+  "lcsc",
+  "LCSC Part Name",
+  "JLCPCB Part Class",
+]);
 const LCSC_PATTERN = /^C\d+$/;
 const GROUND_HINT = /GND|VSS|0V|EARTH|CHASSIS/i;
 const POWER_HINT = /VCC|VDD|VBUS|VBAT|VIN|VOUT|3V3|5V|12V|V\+/i;
@@ -81,6 +94,9 @@ function patchErrors(patch: EcoPatch, ir?: ProjectIR): string[] {
       // planner 产物：params = { designator, Value, Name }（整表属性写入）；也兼容简写 value。
       if (!firstParam(patch, ["Value", "value"])) errors.push(`补丁 ${id} 缺少 params.Value（兼容 params.value）`);
       if (comps && !comps.has(patch.target)) errors.push(`补丁 ${id} 目标器件 ${patch.target} 不在 ProjectIR 中`);
+      for (const key of Object.keys(patch.params ?? {})) {
+        if (!ALLOWED_PATCH_PROPERTY_KEYS.has(key)) errors.push(`补丁 ${id} 不允许写入属性键 ${key}（不在白名单）`);
+      }
       break;
     case "set-lcsc":
       // planner 产物：params = { designator, "Supplier Part", "LCSC Part Name", "JLCPCB Part Class" }；也兼容简写 lcsc。
@@ -88,6 +104,9 @@ function patchErrors(patch: EcoPatch, ir?: ProjectIR): string[] {
         errors.push(`补丁 ${id} 的立创编号（params["Supplier Part"] / params.lcsc）不是合法的立创编号（C+数字）`);
       }
       if (comps && !comps.has(patch.target)) errors.push(`补丁 ${id} 目标器件 ${patch.target} 不在 ProjectIR 中`);
+      for (const key of Object.keys(patch.params ?? {})) {
+        if (!ALLOWED_PATCH_PROPERTY_KEYS.has(key)) errors.push(`补丁 ${id} 不允许写入属性键 ${key}（不在白名单）`);
+      }
       break;
     case "add-cc-pulldown": {
       const net = paramText(patch, "net");
@@ -102,6 +121,9 @@ function patchErrors(patch: EcoPatch, ir?: ProjectIR): string[] {
       }
       if (!net) errors.push(`补丁 ${id} 缺少 params.net`);
       if (!powerNet || !GROUND_HINT.test(powerNet)) errors.push(`补丁 ${id} 的 powerNet 必须为地网络（GND/VSS）`);
+      if (netSet && powerNet && !netSet.has(powerNet)) {
+        errors.push(`补丁 ${id} 的 powerNet ${powerNet} 不存在于 ProjectIR 网络列表`);
+      }
       if (lcsc !== "" && !LCSC_PATTERN.test(lcsc)) errors.push(`补丁 ${id} 的 params.lcsc 不是合法的立创编号（C+数字）`);
       if (comps && !comps.has(connector)) errors.push(`补丁 ${id} 目标连接器 ${connector} 不在 ProjectIR 中`);
       if (netSet && net && !netSet.has(net) && !/^CC[12]$/.test(net)) errors.push(`补丁 ${id} 的网络 ${net} 不存在且不是新 CC 通道`);
@@ -114,6 +136,9 @@ function patchErrors(patch: EcoPatch, ir?: ProjectIR): string[] {
       const lcsc = paramText(patch, "lcsc");
       if (!net) errors.push(`补丁 ${id} 缺少 params.net`);
       if (!powerNet || !POWER_HINT.test(powerNet)) errors.push(`补丁 ${id} 的 powerNet 必须为电源网络`);
+      if (netSet && powerNet && !netSet.has(powerNet)) {
+        errors.push(`补丁 ${id} 的 powerNet ${powerNet} 不存在于 ProjectIR 网络列表`);
+      }
       if (lcsc !== "" && !LCSC_PATTERN.test(lcsc)) errors.push(`补丁 ${id} 的 params.lcsc 不是合法的立创编号（C+数字）`);
       if (netSet && net && !netSet.has(net)) errors.push(`补丁 ${id} 的网络 ${net} 不在 ProjectIR 中`);
       if (comps && connector !== "" && !comps.has(connector)) errors.push(`补丁 ${id} 的锚点器件 ${connector} 不在 ProjectIR 中`);
@@ -126,7 +151,11 @@ function patchErrors(patch: EcoPatch, ir?: ProjectIR): string[] {
 }
 
 /** 在快照/写入之前校验整份 ECO 计划；返回全部错误而不是抛异常，便于 CLI 展示。 */
-export function validateEcoPlan(plan: EcoPlan, ir?: ProjectIR): PlanSafetyResult {
+export function validateEcoPlan(plan: EcoPlan, ir: ProjectIR): PlanSafetyResult {
+  if (!ir || !Array.isArray(ir.components) || !Array.isArray(ir.nets)) {
+    // 缺少 IR 属于调用方编程错误，直接抛出，避免“没拿到真实 IR 也能放行”的静默退化。
+    throw new TypeError("validateEcoPlan 必须基于真实 ProjectIR：未提供 IR 或 IR 缺少 components/nets");
+  }
   const errors: string[] = [];
   if (!plan || typeof plan.projectPath !== "string" || plan.projectPath.trim() === "") errors.push("计划缺少 projectPath");
   if (!Array.isArray(plan.patches)) {
@@ -142,7 +171,7 @@ export function validateEcoPlan(plan: EcoPlan, ir?: ProjectIR): PlanSafetyResult
   return { ok: errors.length === 0, errors };
 }
 
-export function assertSafeEcoPlan(plan: EcoPlan, ir?: ProjectIR): void {
+export function assertSafeEcoPlan(plan: EcoPlan, ir: ProjectIR): void {
   const result = validateEcoPlan(plan, ir);
   if (!result.ok) {
     throw new Error(`ECO 安全护栏拒绝执行：\n- ${result.errors.join("\n- ")}`);

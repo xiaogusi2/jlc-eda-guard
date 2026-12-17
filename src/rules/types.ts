@@ -19,6 +19,8 @@ export interface Finding {
   refs: FindingRefs;
   /** 规则自己的结构化证据，报告里原样展示 */
   evidence: Record<string, unknown>;
+  /** 稳定机器码（供 planner / 报告按语义匹配，不依赖中文标题） */
+  code?: string;
 }
 
 export interface Rule {
@@ -35,6 +37,7 @@ export function finding(
   message: string,
   refs: Partial<FindingRefs>,
   evidence: Record<string, unknown> = {},
+  code?: string,
 ): Finding {
   return {
     ruleId,
@@ -47,5 +50,6 @@ export function finding(
       pins: refs.pins ?? [],
     },
     evidence,
+    ...(code ? { code } : {}),
   };
 }

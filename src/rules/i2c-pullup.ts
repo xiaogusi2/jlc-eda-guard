@@ -1,10 +1,20 @@
 /**
  * 规则 2：I2C 上拉。
- * 识别 SDA/SCL 类网络，检查是否存在一端接该网络、另一端接电源的电阻。
+ *
+ * 只有「一端在 SDA/SCL 网络、另一端在电源网络」的电阻才算上拉；
+ * 另一端在信号网络（串联电阻、终端电阻、接错到地）时不再逐颗报「上拉未接电源」error；
+ * 真正没有任何电阻连接时才报 I2C_MISSING_PULLUP（带 code/evidence）。
  */
 import type { Finding, Rule } from "./types.js";
 import { finding } from "./types.js";
-import { componentOf, i2cRole, isPowerNet, parseResistance } from "./util.js";
+import { componentNets, componentOf, i2cRole, isGroundNet, isPowerNet, parseResistance } from "./util.js";
+
+interface Candidate {
+  resistor: string;
+  otherNet: string | null;
+  ohm: number | null;
+  status: "pullup" | "grounded" | "other" | "unknown";
+}
 
 export const i2cPullUpRule: Rule = {
   id: "I2C_PULLUP",
@@ -18,62 +28,120 @@ export const i2cPullUpRule: Rule = {
       if (!role) continue;
       if (net.connections.length < 2) continue; // 单端网络交给规则 4
 
-      const resistorPins = net.connections.filter((p) => componentOf(ir, p.designator)?.kind === "resistor");
-      const resistors = [...new Set(resistorPins.map((p) => p.designator))];
+      const resistorDesignators = [
+        ...new Set(
+          net.connections
+            .filter((p) => componentOf(ir, p.designator)?.kind === "resistor")
+            .map((p) => p.designator),
+        ),
+      ];
+      const designatorsOnNet = [...new Set(net.connections.map((p) => p.designator))];
 
-      if (resistors.length === 0) {
+      if (resistorDesignators.length === 0) {
         findings.push(
-          finding("I2C_PULLUP", "error", `${role} 网络无上拉`, `网络 ${net.name} 上没有任何电阻，I2C 总线缺少上拉`, {
-            nets: [net.name],
-            designators: [...new Set(net.connections.map((p) => p.designator))],
-          }, { role }),
+          finding(
+            "I2C_PULLUP",
+            "error",
+            `${role} 网络无上拉`,
+            `网络 ${net.name} 上没有任何电阻，I2C 总线缺少上拉`,
+            { nets: [net.name], designators: designatorsOnNet, pins: [] },
+            { role, signal: role, net: net.name, candidates: [] },
+            "I2C_MISSING_PULLUP",
+          ),
         );
         continue;
       }
 
-      const pulled: string[] = [];
-      for (const designator of resistors) {
+      const candidates: Candidate[] = [];
+      let effective = 0;
+      for (const designator of resistorDesignators) {
         const component = componentOf(ir, designator);
-        const otherNet = otherEndNet(ir, designator, net.name);
+        const nets = componentNets(ir, designator);
+        const others = nets.filter((n) => n !== net.name);
+        let status: Candidate["status"] = "unknown";
+        let otherNet: string | null = null;
+        if (nets.length === 2 && others.length === 1 && others[0]) {
+          otherNet = others[0];
+          status = isPowerNet(otherNet) ? "pullup" : isGroundNet(otherNet) ? "grounded" : "other";
+        }
         const ohm = parseResistance(component?.value ?? "");
-        if (otherNet !== null && isPowerNet(otherNet)) {
-          pulled.push(designator);
+        candidates.push({ resistor: designator, otherNet, ohm, status });
+        if (status === "pullup") {
+          effective += 1;
           if (ohm !== null && (ohm < 1_000 || ohm > 100_000)) {
             findings.push(
-              finding("I2C_PULLUP", "warn", `${role} 上拉阻值可疑`, `${designator} 阻值 "${component?.value ?? ""}" 不在常见 I2C 上拉区间 1k–100k`, {
-                nets: [net.name],
-                designators: [designator],
-              }, { role, ohm }),
+              finding(
+                "I2C_PULLUP",
+                "warn",
+                `${role} 上拉阻值可疑`,
+                `${designator} 阻值 "${component?.value ?? ""}" 不在常见 I2C 上拉区间 1k–100k`,
+                { nets: [net.name], designators: [designator], pins: [] },
+                { role, signal: role, net: net.name, candidates, ohm },
+                "I2C_PULLUP_VALUE",
+              ),
             );
           }
-        } else {
+        } else if (status === "grounded") {
           findings.push(
-            finding("I2C_PULLUP", "error", `${role} 上拉未接电源`, `${designator} 连接到 ${net.name}，但另一端接 ${otherNet ?? "未知网络"} 而非电源`, {
-              nets: [net.name, ...(otherNet ? [otherNet] : [])],
-              designators: [designator],
-            }, { role, otherNet }),
+            finding(
+              "I2C_PULLUP",
+              "error",
+              `${role} 上拉接到了地`,
+              `${designator} 连接到 ${net.name}，另一端接 ${otherNet ?? "GND"}（地），I2C 上拉应接电源而非地`,
+              { nets: [net.name, ...(otherNet ? [otherNet] : [])], designators: [designator], pins: [] },
+              { role, signal: role, net: net.name, candidates, otherNet },
+              "I2C_PULLUP_TO_GROUND",
+            ),
           );
         }
       }
 
-      if (pulled.length === 0) {
-        findings.push(
-          finding("I2C_PULLUP", "error", `${role} 网络无有效上拉`, `网络 ${net.name} 上的 ${resistors.join("/")} 均未接到电源`, {
-            nets: [net.name],
-            designators: resistors,
-          }, { role }),
-        );
+      if (effective === 0) {
+        const hasSeries = candidates.some((c) => c.status === "other");
+        const hasGrounded = candidates.some((c) => c.status === "grounded");
+        if (hasGrounded) {
+          // 已有「上拉接地」错误，不再重复报「无有效上拉」
+        } else if (hasSeries) {
+          // 串联/终端/接错电阻：不报「未上拉」error，仅 info，交给人工复核
+          findings.push(
+            finding(
+              "I2C_PULLUP",
+              "info",
+              `${role} 网络未发现有效上拉`,
+              `网络 ${net.name} 只有串联/其他网络连接的电阻（${candidates.map((c) => `${c.resistor}→${c.otherNet ?? "未知"}`).join("、")}），未发现接到电源的上拉`,
+              { nets: [net.name], designators: resistorDesignators, pins: [] },
+              { role, signal: role, net: net.name, candidates },
+              "I2C_NO_EFFECTIVE_PULLUP",
+            ),
+          );
+        } else if (candidates.every((c) => c.status === "unknown")) {
+          findings.push(
+            finding(
+              "I2C_PULLUP",
+              "info",
+              `${role} 上拉拓扑无法确定`,
+              `网络 ${net.name} 上的电阻 ${resistorDesignators.join("/")} 两端网络无法确定（多端器件或网络别名），已跳过判定`,
+              { nets: [net.name], designators: resistorDesignators, pins: [] },
+              { role, signal: role, net: net.name, candidates },
+              "I2C_PULLUP_UNKNOWN",
+            ),
+          );
+        } else {
+          findings.push(
+            finding(
+              "I2C_PULLUP",
+              "error",
+              `${role} 网络无有效上拉`,
+              `网络 ${net.name} 上的 ${resistorDesignators.join("/")} 均未接到电源`,
+              { nets: [net.name], designators: resistorDesignators, pins: [] },
+              { role, signal: role, net: net.name, candidates },
+              "I2C_MISSING_PULLUP",
+            ),
+          );
+        }
       }
     }
 
     return findings;
   },
 };
-
-function otherEndNet(ir: Parameters<Rule["run"]>[0], designator: string, netName: string): string | null {
-  for (const net of ir.nets) {
-    if (net.name === netName) continue;
-    if (net.connections.some((p) => p.designator === designator)) return net.name;
-  }
-  return null;
-}

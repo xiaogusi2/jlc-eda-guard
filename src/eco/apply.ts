@@ -4,20 +4,49 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { LcedaClient, LcedaSession } from "../eda-bridge/client.js";
 import { toCliPath } from "../eda-bridge/client.js";
 import { assertSafeEcoPlan } from "../core/constraints.js";
+import { assertProjectScope, snapshotCopyFilter, type SnapshotOptions } from "../core/project-scope.js";
 import type { ProjectIR } from "../eprj3/types.js";
 import { buildAddResistorPatchScript, buildPcbSyncScript, buildPropertyPatchScript, buildScreenshotScript } from "./scripts.js";
 import type { EcoApplyResult, EcoPatch, EcoPatchResult, EcoPcbSyncResult, EcoPlan, EcoSnapshot } from "./types.js";
 import { isZipBuffer, readZipEntries } from "./zip.js";
 
-export function createSnapshot(projectPath: string, backupRoot: string): EcoSnapshot {
+export type { SnapshotOptions } from "../core/project-scope.js";
+
+export const DEFAULT_SNAPSHOT_KEEP = 20;
+
+/** 按修改时间保留最近 keep 份备份，返回被清理的目录名。 */
+export function pruneSnapshots(backupRoot: string, options: { keep?: number } = {}): string[] {
+  const keep = Math.max(0, Math.floor(options.keep ?? DEFAULT_SNAPSHOT_KEEP));
+  if (!existsSync(backupRoot)) return [];
+  const dirs = readdirSync(backupRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => {
+      const full = join(backupRoot, entry.name);
+      return { name: entry.name, full, mtimeMs: statSync(full).mtimeMs };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
+  const removed: string[] = [];
+  for (const dir of dirs.slice(keep)) {
+    rmSync(dir.full, { recursive: true, force: true });
+    removed.push(dir.name);
+  }
+  return removed;
+}
+
+export function createSnapshot(projectPath: string, backupRoot: string, options: SnapshotOptions = {}): EcoSnapshot {
   const createdAt = new Date().toISOString();
   const stem = basename(projectPath, ".eprj3");
   const stamp = createdAt.replace(/[:.]/g, "-");
   const backupDir = resolve(backupRoot, `${stem}-${stamp}`);
+  const projectDir = resolve(dirname(projectPath));
+  // 公共目录 / 多 .eprj3 / 超预算：在复制任何文件之前拒绝
+  assertProjectScope(projectDir, options, "snapshot");
   mkdirSync(backupRoot, { recursive: true });
-  // .eprj3 是「目录清单文件」，工程实体是它所在的目录；快照必须整目录复制
-  cpSync(resolve(dirname(projectPath)), backupDir, { recursive: true, force: true });
-  return { backupDir, createdAt, files: countFiles(backupDir) };
+  // .eprj3 是「目录清单文件」，工程实体是它所在的目录；快照必须整目录复制，
+  // 但用 filter 排除 .git/node_modules/data/tmp/dist 等明显非工程内容
+  cpSync(projectDir, backupDir, { recursive: true, force: true, filter: snapshotCopyFilter(projectDir) });
+  const pruned = pruneSnapshots(backupRoot, { keep: DEFAULT_SNAPSHOT_KEEP });
+  return { backupDir, createdAt, files: countFiles(backupDir), pruned: pruned.length };
 }
 
 function countFiles(dir: string): number {
@@ -160,7 +189,9 @@ export interface ApplyOptions {
    */
   syncPcb?: boolean;
   /** 修复前的 ProjectIR：用于在快照/写入之前按护栏校验补丁目标位号与网络 */
-  beforeIr?: ProjectIR;
+  beforeIr: ProjectIR;
+  /** 快照范围/预算选项（CLI、MCP 默认严格；allowWide 对应 --force-backup） */
+  snapshot?: SnapshotOptions;
 }
 
 /** 标准闭环：备份目录 → 开 session → 改前截图 → 补丁 → 改后截图 → 关 session。 */
@@ -171,8 +202,10 @@ export async function applyEcoPlan(
 ): Promise<EcoApplyResult> {
   // 护栏校验发生在快照与任何写入之前：不通过则整个计划拒绝执行
   assertSafeEcoPlan(plan, options.beforeIr);
-  const snapshot = createSnapshot(plan.projectPath, options.backupRoot);
-  options.onProgress?.(`[eco] 已备份到 ${snapshot.backupDir}（${String(snapshot.files)} 个文件）`);
+  const snapshot = createSnapshot(plan.projectPath, options.backupRoot, options.snapshot ?? {});
+  options.onProgress?.(
+    `[eco] 已备份到 ${snapshot.backupDir}（${String(snapshot.files)} 个文件${snapshot.pruned ? `，清理旧备份 ${String(snapshot.pruned)} 份` : ""}）`,
+  );
 
   const session = await client.open(plan.projectPath, { headless: true });
   const stem = basename(plan.projectPath, ".eprj3");

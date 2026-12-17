@@ -2,7 +2,7 @@
  * 真实工程批量体检（dry-run，不做任何修改）。
  *
  * 用法：
- *   npx tsx scripts/benchmark.ts [--dir _test/real-boards] [--out docs/benchmark.md] [--no-cache]
+ *   npx tsx scripts/benchmark.ts [--dir _test/real-boards] [--out docs/benchmark.md] [--no-cache] [--only <路径子串>]
  *
  * 流程：递归扫描目录下所有 *.eprj3 工程 → 逐个 inspectProject（含 BOM 审计）
  *       → buildEcoPlan 生成 --dry-run 修复方案（不执行）→ 输出 docs/benchmark.md。
@@ -20,6 +20,7 @@ interface Args {
   dir: string;
   out: string;
   noCache: boolean;
+  only?: string;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -33,10 +34,11 @@ function parseArgs(argv: string[]): Args {
     };
     if (arg === "--dir") args.dir = next();
     else if (arg === "--out") args.out = next();
+    else if (arg === "--only") args.only = next();
     else if (arg === "--no-cache") args.noCache = true;
     else if (arg === "--dry-run") continue; // benchmark 始终为 dry-run
     else if (arg === "--help" || arg === "-h") {
-      console.log("用法：tsx scripts/benchmark.ts [--dir _test/real-boards] [--out docs/benchmark.md] [--no-cache]");
+      console.log("用法：tsx scripts/benchmark.ts [--dir _test/real-boards] [--out docs/benchmark.md] [--no-cache] [--only <路径子串>]");
       process.exit(0);
     } else throw new Error(`未知参数：${arg}`);
   }
@@ -104,7 +106,8 @@ function esc(value: unknown): string {
 
 const args = parseArgs(process.argv.slice(2));
 const root = resolve(args.dir);
-const projects = findProjects(root);
+const allProjects = findProjects(root);
+const projects = args.only ? allProjects.filter((p) => relative(root, p).replace(/\\/g, "/").includes(args.only!)) : allProjects;
 if (projects.length === 0) {
   console.error(`未找到 .eprj3 工程：${root}`);
   process.exit(1);
@@ -121,7 +124,25 @@ for (const projectPath of projects) {
   console.log(`[bench] 开始：${label}`);
   try {
     const inspectT0 = Date.now();
-    const outcome = await inspectProject(client, projectPath, { noCache: args.noCache });
+    let outcome: Awaited<ReturnType<typeof inspectProject>> | undefined;
+    let lastError: unknown;
+    // lceda-pro 退出瞬间偶尔会返回 SERVER_SHUTTING_DOWN，属于瞬时故障：自动重试一次。
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        outcome = await inspectProject(client, projectPath, { noCache: args.noCache });
+        break;
+      } catch (error) {
+        lastError = error;
+        const message = error instanceof Error ? error.message : String(error);
+        if (attempt === 0 && /SERVER_SHUTTING_DOWN/i.test(message)) {
+          console.warn(`[bench] 瞬时失败，重试：${label} → ${message}`);
+          await new Promise((r) => setTimeout(r, 2000));
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (!outcome) throw lastError instanceof Error ? lastError : new Error(String(lastError));
     const inspectMs = Date.now() - inspectT0;
     const planT0 = Date.now();
     const plan: EcoPlan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, {
@@ -175,7 +196,7 @@ lines.push(`- 总耗时：${fmtMs(totalMs)}`);
 lines.push(`- 环境：Node ${process.version} · 官方 CLI：\`${process.env.LCEDA_CLI ?? "E:/CloudDownloads/lceda-pro/lceda-pro.exe"}\``);
 lines.push(`- 模式：只读体检 + BOM 审计 + ECO 计划 --dry-run（不写入任何 \`.eprj3\`，不调用 session apply）`);
 lines.push("");
-lines.push(`> 说明：本目录包含 4 个真实开源工程（GD32E230、stm32fc6r8、多路直流稳压电源板、立创·梁山派开发板）与官方示例/故障注入/协议规则/多图页样本，均为非保密样本。把更多真实工程目录放入 \`_test/real-boards/\` 后重跑 \`npx tsx scripts/benchmark.ts\` 即可扩充基线；标注意见见文末“口径说明”。`);
+lines.push(`> 说明：本目录包含放入其中的真实开源工程与官方示例/故障注入/协议规则/多图页样本，均为非保密样本。把更多真实工程目录放入 \`_test/real-boards/\` 后重跑 \`npx tsx scripts/benchmark.ts\` 即可扩充基线；标注意见见文末“口径说明”。`);
 lines.push("");
 lines.push(`## 汇总表`);
 lines.push("");

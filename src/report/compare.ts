@@ -64,6 +64,17 @@ export function buildComparison(
     );
   });
   lines.push("");
+  if ((plan.notes ?? []).length > 0) {
+    lines.push("### 计划说明", "");
+    for (const note of plan.notes ?? []) lines.push(`- ${note}`);
+    lines.push("");
+  }
+  if ((plan.suggestions ?? []).length > 0) {
+    lines.push("### 建议值（未自动写入）", "");
+    lines.push("| 位号 | 建议值 | 说明 |", "| --- | --- | --- |");
+    for (const s of plan.suggestions ?? []) lines.push(`| ${s.designator} | ${s.value} | ${escapeCell(s.reason)} |`);
+    lines.push("");
+  }
 
   const newDesignators = apply.results
     .map((r) => (r.evidence && typeof r.evidence.designator === "string" ? r.evidence.designator : null))

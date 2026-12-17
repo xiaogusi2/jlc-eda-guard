@@ -33,6 +33,14 @@ export interface AiSemanticReview {
   summary: string;
   risks: AiRisk[];
   parseError?: string;
+  /** 简报超过上限被截断时为 true */
+  truncated?: boolean;
+  /** 截断省略的字符数 */
+  omittedCount?: number;
+  /** 被过滤掉的 AI 未知位号 */
+  ignoredDesignators?: string[];
+  /** 降级/忽略等说明，渲染到报告 */
+  notes?: string[];
 }
 
 export interface AiVisionIssue {
@@ -72,9 +80,14 @@ export function buildProjectBrief(ir: ProjectIR, run: RuleRunSummary, bom: BomAu
     class: c.lcscClass,
     kind: c.kind,
   }));
-  const nets = Object.values(ir.nets)
-    .slice(0, 80)
-    .map((net) => ({ net: net.name, pins: net.connections.slice(0, 30).map((c) => `${c.designator}.${c.pinNumber}(${c.pinName})`) }));
+  const allNets = Object.values(ir.nets);
+  const omittedNets = Math.max(0, allNets.length - 80);
+  let omittedPins = 0;
+  const nets = allNets.slice(0, 80).map((net) => {
+    omittedPins += Math.max(0, net.connections.length - 30);
+    return { net: net.name, pins: net.connections.slice(0, 30).map((c) => `${c.designator}.${c.pinNumber}(${c.pinName})`) };
+  });
+  const dataTruncated = omittedNets > 0 || omittedPins > 0;
   const findings = run.findings.map((f) => ({
     rule: f.ruleId,
     severity: f.severity,
@@ -99,6 +112,7 @@ export function buildProjectBrief(ir: ProjectIR, run: RuleRunSummary, bom: BomAu
     {
       project: ir.projectMeta,
       count: { components: ir.components.length, nets: Object.keys(ir.nets).length },
+      meta: { truncated: dataTruncated, omittedNets, omittedPins, omittedCount: omittedNets + omittedPins },
       components,
       nets,
       findings,
@@ -130,10 +144,14 @@ export async function semanticReview(input: {
   const config = resolveAiConfig();
   if (!config) return { ok: false, error: "未配置 AI_API_KEY，跳过 AI 语义审图（使用本地确定性兜底）" };
   const brief = buildProjectBrief(input.ir, input.run, input.bom);
+  const truncated = brief.length > 60_000;
+  const omittedCount = truncated ? brief.length - 60_000 : 0;
   const userContent = [
     input.question ? `用户关注的问题：${input.question}` : "用户没有指定问题，请全面审阅。",
     "工程简报（JSON）：",
-    brief.length > 60_000 ? `${brief.slice(0, 60_000)}\n...（已截断）` : brief,
+    truncated
+      ? `${brief.slice(0, 60_000)}\n...（简报已截断：省略 ${String(omittedCount)} 字符；meta.truncated=true，未展示的网络/引脚见 meta.omittedCount）`
+      : brief,
   ].join("\n\n");
   const messages: ChatMessage[] = [
     { role: "system", content: SEMANTIC_SYSTEM_PROMPT },
@@ -143,23 +161,54 @@ export async function semanticReview(input: {
     const result = await chatCompletion(messages, { timeoutMs: 120_000 }, config);
     const parsed = extractJsonObject<{ summary?: unknown; risks?: unknown }>(result.content);
     const risks: AiRisk[] = [];
+    const notes: string[] = [];
+    const ignoredDesignators: string[] = [];
+    const knownDesignators = new Set(input.ir.components.map((c) => c.designator));
+    if (truncated) notes.push(`工程简报超过 60,000 字符，已截断（省略 ${String(omittedCount)} 字符），AI 未能看到完整工程。`);
     if (parsed && Array.isArray(parsed.risks)) {
       for (const raw of parsed.risks as unknown[]) {
         if (!raw || typeof raw !== "object") continue;
         const r = raw as Record<string, unknown>;
         const severity = r["severity"] === "error" || r["severity"] === "info" ? r["severity"] : "warn";
-        risks.push({
-          title: String(r["title"] ?? "AI 风险"),
-          severity,
-          designators: Array.isArray(r["designators"]) ? (r["designators"] as unknown[]).map(String) : [],
-          explanation: String(r["explanation"] ?? ""),
-          suggestion: String(r["suggestion"] ?? ""),
-        });
+        const title = String(r["title"] ?? "AI 风险");
+        const explanation = String(r["explanation"] ?? "");
+        const suggestion = String(r["suggestion"] ?? "");
+        const rawDesignators = r["designators"];
+        const formatOk =
+          Array.isArray(rawDesignators) &&
+          rawDesignators.length > 0 &&
+          rawDesignators.every((d) => typeof d === "string" && /^[A-Za-z]+[0-9]+$/.test(d.trim()));
+        if (!formatOk) {
+          // 位号为空/格式错误：降级为文本结论，不进入风险表
+          notes.push(`AI 风险「${title}」缺少合法位号，已降级为文本：${explanation}${suggestion ? `（建议：${suggestion}）` : ""}`);
+          continue;
+        }
+        const allDesignators = (rawDesignators as string[]).map((d) => d.trim());
+        const valid = allDesignators.filter((d) => knownDesignators.has(d));
+        const unknown = allDesignators.filter((d) => !knownDesignators.has(d));
+        if (unknown.length > 0) {
+          ignoredDesignators.push(...unknown);
+        }
+        if (valid.length === 0) {
+          notes.push(`AI 风险「${title}」关联的位号均不在当前工程中，已降级为文本：${explanation}`);
+          continue;
+        }
+        risks.push({ title, severity, designators: [...new Set(valid)], explanation, suggestion });
       }
     }
+    const ignored = [...new Set(ignoredDesignators)];
+    if (ignored.length > 0) notes.push(`AI 报告了未知位号 ${ignored.join("、")}，已忽略`);
     const summary = parsed && typeof parsed.summary === "string" ? parsed.summary : result.content.trim().slice(0, 2000);
-    if (parsed) return { ok: true, model: config.model, summary, risks };
-    return { ok: true, model: config.model, summary, risks: [], parseError: "AI 返回未能解析为 JSON，已保留原文摘要" };
+    const base = {
+      model: config.model,
+      summary,
+      risks,
+      ...(truncated ? { truncated: true, omittedCount } : {}),
+      ...(ignored.length > 0 ? { ignoredDesignators: ignored } : {}),
+      ...(notes.length > 0 ? { notes } : {}),
+    };
+    if (parsed) return { ok: true, ...base };
+    return { ok: true, ...base, parseError: "AI 返回未能解析为 JSON，已保留原文摘要" };
   } catch (error) {
     return { ok: false, error: error instanceof AiError ? error.message : errorText(error) };
   }

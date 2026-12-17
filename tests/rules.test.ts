@@ -137,9 +137,9 @@ test("规则 2（I2C 上拉）：有效上拉放行，无上拉/接错电源报�
     ],
   });
   const wrongFindings = i2cPullUpRule.run(wrongRail);
-  assert.equal(wrongFindings.filter((f) => f.severity === "error").length, 2);
-  assert.ok(wrongFindings.some((f) => /上拉未接电源/.test(f.title)));
-  assert.ok(wrongFindings.some((f) => /无有效上拉/.test(f.title)));
+  assert.equal(wrongFindings.filter((f) => f.severity === "error").length, 1);
+  assert.equal(wrongFindings[0]?.code, "I2C_PULLUP_TO_GROUND");
+  assert.ok(wrongFindings.some((f) => /上拉接到了地/.test(f.title)));
 
   // 单端 SDA 不在此规则重复报（交给规则 4）
   const single = makeIR({ components: [], nets: [makeNet("SDA", [pin("U1", "PB7", "PB7")])] });
@@ -344,4 +344,136 @@ test("规则引擎：6 条规则全部注册，排序与结论判定稳定", () 
   assert.equal(severities.filter((s) => s === "error").length, 1);
   assert.equal(severities.filter((s) => s === "warn").length, 2);
   assert.equal(severities[0], "error"); // error 稳定排在最前
+});
+
+test("规则 1 边界：串联 0Ω / ESD 保护 / CC1-CC2 跨接 / 多引脚器件不误报 error", () => {
+  // CC1 上串 0Ω，CC2 正常下拉：CC1 只给 info，不报缺下拉 error
+  const series = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "0" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "5.1k" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1")]),
+      makeNet("CC1_SERIES", [pin("R1", "2", "2")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("R2", "1", "1")]),
+      makeNet("GND", [pin("R2", "2", "2")]),
+    ],
+  });
+  const seriesFindings = ccPullDownRule.run(series);
+  assert.equal(seriesFindings.filter((f) => f.severity === "error").length, 0);
+  const seriesInfo = seriesFindings.find((f) => f.code === "CC_PULLDOWN_SERIES");
+  assert.ok(seriesInfo);
+  assert.equal(seriesInfo?.evidence["channel"], "CC1");
+  assert.equal((seriesInfo?.evidence["candidates"] as Array<{ status: string }>)[0]?.status, "series");
+
+  // CC1 上有 ESD 二极管 + 正确 5.1k 下拉：放行
+  const withEsd = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "5.1k" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "5.1k" }),
+      makeComponent({ designator: "D1", kind: "diode", name: "ESD" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1"), pin("D1", "1", "1")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("R2", "1", "1")]),
+      makeNet("GND", [pin("R1", "2", "2"), pin("R2", "2", "2"), pin("D1", "2", "2")]),
+    ],
+  });
+  assert.deepEqual(ccPullDownRule.run(withEsd), []);
+
+  // CC1/CC2 同网（无下拉也必须报短接）
+  const shorted = makeIR({
+    components: [makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" })],
+    nets: [makeNet("CC_COMMON", [pin("J1", "A5", "CC1"), pin("J1", "B5", "CC2")])],
+  });
+  const shortFindings = ccPullDownRule.run(shorted);
+  assert.ok(shortFindings.some((f) => f.severity === "error" && f.code === "CC_SHORT"));
+  assert.ok(shortFindings.some((f) => /短接/.test(f.title)));
+
+  // 电阻跨接 CC1 与 CC2（无到地电阻）：不能把跨接当有效下拉
+  const bridge = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "5.1k" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("R1", "2", "2")]),
+    ],
+  });
+  const bridgeFindings = ccPullDownRule.run(bridge);
+  assert.equal(bridgeFindings.filter((f) => f.severity === "error").length, 0);
+  assert.equal(bridgeFindings.filter((f) => f.code === "CC_PULLDOWN_SERIES").length, 2);
+
+  // 多引脚器件（3 个网络）无法确定两端拓扑：info UNKNOWN，不报 error
+  const multiPin = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "5.1k" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "5.1k" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("R2", "1", "1")]),
+      makeNet("GND", [pin("R1", "2", "2"), pin("R2", "2", "2")]),
+      makeNet("SIG", [pin("R1", "3", "3")]),
+    ],
+  });
+  const multiFindings = ccPullDownRule.run(multiPin);
+  assert.equal(multiFindings.filter((f) => f.severity === "error").length, 0);
+  assert.ok(multiFindings.some((f) => f.code === "CC_PULLDOWN_UNKNOWN"));
+});
+
+test("规则 2 边界：串联/终端电阻不算上拉；仅 SDA 上拉而 SCL 没上拉要报；跨电源域各自上拉放行", () => {
+  // SDA 上只有串联电阻（另一端是信号网）
+  const series = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "4.7k" }),
+    ],
+    nets: [
+      makeNet("I2C_SDA", [pin("U1", "1", "SDA"), pin("R1", "1", "1")]),
+      makeNet("SDA_TO_LEVEL", [pin("R1", "2", "2")]),
+    ],
+  });
+  const seriesFindings = i2cPullUpRule.run(series);
+  assert.equal(seriesFindings.filter((f) => f.severity === "error").length, 0);
+  assert.ok(seriesFindings.some((f) => f.code === "I2C_NO_EFFECTIVE_PULLUP"));
+
+  // SDA 有上拉，SCL 没有
+  const half = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "U2", kind: "ic", name: "SENSOR" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "4.7k" }),
+    ],
+    nets: [
+      makeNet("I2C_SDA", [pin("U1", "1", "SDA"), pin("U2", "1", "SDA"), pin("R1", "1", "1")]),
+      makeNet("I2C_SCL", [pin("U1", "2", "SCL"), pin("U2", "2", "SCL")]),
+      makeNet("VCC", [pin("R1", "2", "2")]),
+    ],
+  });
+  const halfFindings = i2cPullUpRule.run(half);
+  assert.equal(halfFindings.length, 1);
+  assert.equal(halfFindings[0]?.code, "I2C_MISSING_PULLUP");
+  assert.equal(halfFindings[0]?.evidence["net"], "I2C_SCL");
+
+  // 跨电源域：SDA→VCC，SCL→VDD，各自有效上拉，放行
+  const crossDomain = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "4.7k" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "4.7k" }),
+    ],
+    nets: [
+      makeNet("I2C_SDA", [pin("U1", "1", "SDA"), pin("R1", "1", "1")]),
+      makeNet("VCC", [pin("R1", "2", "2")]),
+      makeNet("I2C_SCL", [pin("U1", "2", "SCL"), pin("R2", "1", "1")]),
+      makeNet("VDD", [pin("R2", "2", "2")]),
+    ],
+  });
+  assert.deepEqual(i2cPullUpRule.run(crossDomain), []);
 });

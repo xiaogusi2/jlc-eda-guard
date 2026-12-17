@@ -10,6 +10,9 @@ export interface ZipEntry {
   data: Buffer;
 }
 
+/** 单个条目解压后 / 存储数据的硬上限，防止 ZIP 炸弹耗尽内存。 */
+export const MAX_ZIP_ENTRY_BYTES = 50 * 1024 * 1024;
+
 /** 通过魔数判断是否为 ZIP（PK\x03\x04 / PK\x05\x06 / PK\x07\x08）。 */
 export function isZipBuffer(buffer: Buffer): boolean {
   return (
@@ -46,6 +49,7 @@ export function readZipEntries(buffer: Buffer): ZipEntry[] {
     const flags = buffer.readUInt16LE(offset + 8);
     const method = buffer.readUInt16LE(offset + 10);
     const compSize = buffer.readUInt32LE(offset + 20);
+    const uncompSize = buffer.readUInt32LE(offset + 24);
     const nameLen = buffer.readUInt16LE(offset + 28);
     const extraLen = buffer.readUInt16LE(offset + 30);
     const commentLen = buffer.readUInt16LE(offset + 32);
@@ -60,13 +64,27 @@ export function readZipEntries(buffer: Buffer): ZipEntry[] {
     const localNameLen = buffer.readUInt16LE(localOffset + 26);
     const localExtraLen = buffer.readUInt16LE(localOffset + 28);
     const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+    if (dataStart > buffer.length || compSize > buffer.length - dataStart) {
+      throw new Error(`ZIP 条目数据越界：${name}（compSize=${String(compSize)}）`);
+    }
+    if (uncompSize > MAX_ZIP_ENTRY_BYTES || compSize > MAX_ZIP_ENTRY_BYTES) {
+      throw new Error(`ZIP 条目超过 ${String(MAX_ZIP_ENTRY_BYTES / 1024 / 1024)}MB 上限：${name}`);
+    }
     const compressed = buffer.subarray(dataStart, dataStart + compSize);
 
     let data: Buffer;
     if (method === 0) {
       data = Buffer.from(compressed);
     } else if (method === 8) {
-      data = inflateRawSync(compressed);
+      try {
+        data = inflateRawSync(compressed, { maxOutputLength: MAX_ZIP_ENTRY_BYTES });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/maxOutputLength|buffer/i.test(message) || error instanceof RangeError) {
+          throw new Error(`ZIP 条目解压超过 ${String(MAX_ZIP_ENTRY_BYTES / 1024 / 1024)}MB 上限：${name}（${message}）`);
+        }
+        throw new Error(`ZIP 条目解压失败：${name}（${message}）`);
+      }
     } else {
       throw new Error(`ZIP 不支持的压缩方式 ${method}（${name}）`);
     }

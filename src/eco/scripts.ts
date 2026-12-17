@@ -105,6 +105,7 @@ export function buildAddResistorPatchScript(patch: EcoPatch): string {
   const devName = String(patch.params.deviceName ?? "0402");
   const lcsc = String(patch.params.lcsc ?? "");
   const lcscName = String(patch.params.lcscName ?? "");
+  const plannedDesignator = String(patch.params.designator ?? "");
 
   return `async function main() {${PRELUDE}
   const SYS = "0819f05c4eef4c71ace90d822a990e87";${layoutSource()}
@@ -120,14 +121,14 @@ export function buildAddResistorPatchScript(patch: EcoPatch): string {
   const pin = (geom.value || []).find((p) => String(p.pinName).toUpperCase() === pinName.toUpperCase());
   if (!pin) return { ok: false, error: "引脚不存在: " + pinName + "；已有 " + (geom.value || []).map((p) => p.pinName).join(",") };
 
-  // 下一个 R 位号
+  // 下一个 R 位号：优先用规划阶段按 IR 全量 R 位号（跨页）算好的位号，否则回退到当前页扫描
   let maxR = 0;
   for (const c of comps0 || []) {
     const d = c.getState_Designator() || "";
     const m = /^R(\\d+)$/.exec(d);
     if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
   }
-  const designator = "R" + (maxR + 1);
+  const designator = ${JSON.stringify(plannedDesignator)} || ("R" + (maxR + 1));
 
   // 排版避让：读取图页上全部图元（器件/导线/文本/属性/二进制对象如图像/图形）的包围盒
   let srcBox = null;
@@ -212,7 +213,11 @@ export function buildAddResistorPatchScript(patch: EcoPatch): string {
 
   const flag = await eda.sch_SourcePrimitiveComponent.addNetFlag({ ...base, type: flagType, net: ${JSON.stringify(powerNet || netHint || "GND")}, x: flagX, y: flagY, rotation: 0 });
   if (!flag || !flag.ok) return { ok: false, error: "网络符号失败: " + JSON.stringify(flag && flag.error) };${SAVE}
-  return { ok: true, designator, resistorId, pin1: p1, pin2: p2, sourcePin: { x: pin.x, y: pin.y }, wireA: wireA.value, flag: flag.value,
+  // 保存后读回校验位号是否重名
+  const readback = (await eda.sch_PrimitiveComponent.getAll(undefined, true)) || [];
+  const dup = readback.filter((c) => c.getState_Designator() === designator).length;
+  if (dup > 1) return { ok: false, error: "保存后位号重名校验失败：" + designator + " 出现 " + dup + " 次" };
+  return { ok: true, designator, duplicateDesignators: dup, resistorId, pin1: p1, pin2: p2, sourcePin: { x: pin.x, y: pin.y }, wireA: wireA.value, flag: flag.value,
     layout: { x: rx, y: ry, score: placement.score, routeCollisions: placement.routeCollisions, obstacleCount: obstacles.length, bounds } };
 }
 return await main();`;
