@@ -4,8 +4,6 @@
 
 不配 AI 也能用，核心功能都在本地完成。读写工程走的是嘉立创 EDA 专业版自带的 `lceda-pro` 命令和编辑器接口，不会去改 `.eprj3` 的内部格式。
 
-![协议测试工程版面（右侧空白区，ECO 自动避让文字/器件/二维码/图框）](docs/screenshots/protocol-fixture.png)
-
 ## 仓库里有什么
 
 - `src/`、`scripts/`、`tests/`、`docs/`：工具本体，TypeScript 写的。
@@ -236,7 +234,7 @@ src/
 scripts/          benchmark.ts build-protocol-fixture.ts ai-matrix.ts mock-ai-server.ts + 探针脚本
 tests/            helpers.ts ir-postcompute.test.ts rules.test.ts bom.test.ts constraints.test.ts
 data/             jlc-basic-parts.json(基础库字典) ai-models.example.json
-docs/             benchmark.md compat.md phase0-baseline.md demo-script.md screenshots/
+docs/             benchmark.md compat.md phase0-baseline.md demo-script.md
 examples/         type-c-555-breathing-light/ 硬件设计示例（方案/BOM/网表/框图/绘图脚本）
 tools/eprj_doctor/  单文件 Python 版 .eprj3 体检/ECO/BOM 工具 + 使用说明
 _test/            本地样本工程（不入库，见 _test/README.md）
