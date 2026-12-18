@@ -117,7 +117,7 @@ test("I2C 补丁：只在局部电源存在时生成；找不到电源不兜底 
   assert.equal(validateEcoPlan(plan, withPower).ok, true, validateEcoPlan(plan, withPower).errors.join("; "));
 });
 
-test("I2C 补丁：锚点器件无电源时，在连通子图内找电源；无有效拓扑不生成补丁", () => {
+test("I2C 补丁：只从锚点器件自身引脚找电源，不跨器件扩散；找不到电源不生成补丁", () => {
   const ir = makeIR({
     components: [
       makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
@@ -129,7 +129,9 @@ test("I2C 补丁：锚点器件无电源时，在连通子图内找电源；无�
       makeNet("GND", [pin("U1", "2", "GND"), pin("U2", "2", "GND")]),
     ],
   });
-  assert.equal(pickPowerNet(ir, "I2C_SCL", "U1"), "3V3");
+  // U2 有 3V3，但锚点 U1 自身没有电源引脚 → 不能跨器件选 U2 的 3V3
+  assert.equal(pickPowerNet(ir, "I2C_SCL", "U1"), null);
   const plan = buildEcoPlan(ir, auditBom(ir), runRules(ir), { projectPath: PROJECT });
-  assert.ok(plan.patches.some((p) => p.kind === "add-i2c-pullup" && p.params["powerNet"] === "3V3"));
+  assert.equal(plan.patches.some((p) => p.kind === "add-i2c-pullup"), false);
+  assert.ok(plan.notes?.some((n) => /找不到局部电源网络/.test(n)));
 });

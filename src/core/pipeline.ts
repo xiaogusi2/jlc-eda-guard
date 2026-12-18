@@ -4,6 +4,7 @@
  */
 import { extractProjectIR } from "../eprj3/ir-extractor.js";
 import type { ExtractOptions } from "../eprj3/ir-extractor.js";
+import type { SnapshotOptions } from "./project-scope.js";
 import type { LcedaClient } from "../eda-bridge/client.js";
 import type { ProjectIR } from "../eprj3/types.js";
 import { runRules, type RuleRunSummary } from "../rules/index.js";
@@ -16,6 +17,8 @@ export interface InspectOptions {
   noCache?: boolean;
   timeoutMs?: number;
   onProgress?: (message: string) => void;
+  /** 目录范围/预算选项（缓存指纹扫描与快照使用同一范围限制） */
+  scope?: SnapshotOptions;
 }
 
 export interface InspectOutcome {
@@ -39,6 +42,7 @@ export async function inspectProject(
   if (options.noCache !== undefined) extractOptions.noCache = options.noCache;
   if (options.timeoutMs !== undefined) extractOptions.timeoutMs = options.timeoutMs;
   if (options.onProgress !== undefined) extractOptions.onProgress = options.onProgress;
+  if (options.scope !== undefined) extractOptions.scope = options.scope;
   const extracted = await extractProjectIR(client, projectPath, extractOptions);
   const run = runRules(extracted.ir);
   const bom = auditBom(extracted.ir);

@@ -36,7 +36,7 @@ export interface AiSemanticReview {
   /** 简报超过上限被截断时为 true */
   truncated?: boolean;
   /** 截断省略的字符数 */
-  omittedCount?: number;
+  omittedChars?: number;
   /** 被过滤掉的 AI 未知位号 */
   ignoredDesignators?: string[];
   /** 降级/忽略等说明，渲染到报告 */
@@ -112,7 +112,7 @@ export function buildProjectBrief(ir: ProjectIR, run: RuleRunSummary, bom: BomAu
     {
       project: ir.projectMeta,
       count: { components: ir.components.length, nets: Object.keys(ir.nets).length },
-      meta: { truncated: dataTruncated, omittedNets, omittedPins, omittedCount: omittedNets + omittedPins },
+      meta: { truncated: dataTruncated, omittedNets, omittedPins, omittedNetPinCount: omittedNets + omittedPins },
       components,
       nets,
       findings,
@@ -145,12 +145,12 @@ export async function semanticReview(input: {
   if (!config) return { ok: false, error: "未配置 AI_API_KEY，跳过 AI 语义审图（使用本地确定性兜底）" };
   const brief = buildProjectBrief(input.ir, input.run, input.bom);
   const truncated = brief.length > 60_000;
-  const omittedCount = truncated ? brief.length - 60_000 : 0;
+  const omittedChars = truncated ? brief.length - 60_000 : 0;
   const userContent = [
     input.question ? `用户关注的问题：${input.question}` : "用户没有指定问题，请全面审阅。",
     "工程简报（JSON）：",
     truncated
-      ? `${brief.slice(0, 60_000)}\n...（简报已截断：省略 ${String(omittedCount)} 字符；meta.truncated=true，未展示的网络/引脚见 meta.omittedCount）`
+      ? `${brief.slice(0, 60_000)}\n...（简报已截断：省略 ${String(omittedChars)} 字符；meta.truncated=true，未展示的网络/引脚条数见 meta.omittedNetPinCount）`
       : brief,
   ].join("\n\n");
   const messages: ChatMessage[] = [
@@ -164,7 +164,7 @@ export async function semanticReview(input: {
     const notes: string[] = [];
     const ignoredDesignators: string[] = [];
     const knownDesignators = new Set(input.ir.components.map((c) => c.designator));
-    if (truncated) notes.push(`工程简报超过 60,000 字符，已截断（省略 ${String(omittedCount)} 字符），AI 未能看到完整工程。`);
+    if (truncated) notes.push(`工程简报超过 60,000 字符，已截断（省略 ${String(omittedChars)} 字符），AI 未能看到完整工程。`);
     if (parsed && Array.isArray(parsed.risks)) {
       for (const raw of parsed.risks as unknown[]) {
         if (!raw || typeof raw !== "object") continue;
@@ -203,7 +203,7 @@ export async function semanticReview(input: {
       model: config.model,
       summary,
       risks,
-      ...(truncated ? { truncated: true, omittedCount } : {}),
+      ...(truncated ? { truncated: true, omittedChars } : {}),
       ...(ignored.length > 0 ? { ignoredDesignators: ignored } : {}),
       ...(notes.length > 0 ? { notes } : {}),
     };

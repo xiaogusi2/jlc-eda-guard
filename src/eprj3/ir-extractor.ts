@@ -9,10 +9,11 @@
  *
  * 单位：PCB 侧原生单位是 mil，这里统一换算成 mm（×0.0254）。
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { LcedaClient, LcedaSession } from "../eda-bridge/client.js";
 import { projectFingerprint } from "../core/project-scope.js";
+import type { SnapshotOptions } from "../core/project-scope.js";
 import { buildExtractionScript } from "./extract-script.js";
 import type {
   ComponentIR,
@@ -107,6 +108,8 @@ export interface ExtractOptions {
   timeoutMs?: number;
   /** 提取进度回调（打印到 stderr 用） */
   onProgress?: (message: string) => void;
+  /** 目录范围/预算选项（与快照备份一致；--force-backup 时 allowWide=true 才允许对大目录建缓存） */
+  scope?: SnapshotOptions;
 }
 
 /** 缓存 schema 版本：读取时版本不符或 sourcePath 不一致直接丢弃重提。 */
@@ -140,7 +143,7 @@ export async function extractProjectIR(
   const cacheDir = options.cacheDir ?? join(client.workDir, "ir-cache");
   let fingerprint: string | null = null;
   try {
-    fingerprint = projectFingerprint(absPath);
+    fingerprint = projectFingerprint(absPath, options.scope);
   } catch (error) {
     options.onProgress?.(`[ir] 跳过缓存（${(error as Error).message}）`);
   }
@@ -195,18 +198,34 @@ export async function extractProjectIR(
   const netlist = JSON.parse(readFileSync(netlistPath, "utf8").replace(/^\uFEFF/, "")) as NetlistFile;
   const ir = buildProjectIR(absPath, raw, netlist);
 
-  const result: ExtractResult = { ir, netlistPath, cachePath, fromCache: false };
-  if (cachePath) {
+  // 提取后再算一次指纹：若打开/保存过程中工程文件被 EDA 修改，缓存键必须对应提取后的内容
+  let finalFingerprint: string | null = fingerprint;
+  try {
+    finalFingerprint = projectFingerprint(absPath, options.scope);
+  } catch (error) {
+    options.onProgress?.(`[ir] 提取后跳过缓存（${(error as Error).message}）`);
+    finalFingerprint = null;
+  }
+  if (finalFingerprint !== fingerprint && cachePath && existsSync(cachePath)) {
+    try {
+      rmSync(cachePath, { force: true });
+    } catch {
+      /* ignore */
+    }
+  }
+  const finalCachePath = finalFingerprint ? cacheKeyPath(absPath, finalFingerprint, cacheDir) : "";
+  const result: ExtractResult = { ir, netlistPath, cachePath: finalCachePath, fromCache: false };
+  if (finalCachePath) {
     mkdirSync(cacheDir, { recursive: true });
     const cacheFile: CachedIrFile = {
       ...result,
       schemaVersion: IR_CACHE_SCHEMA_VERSION,
       sourcePath: absPath,
     };
-    writeFileSync(cachePath, JSON.stringify(cacheFile, null, 2), "utf8");
+    writeFileSync(finalCachePath, JSON.stringify(cacheFile, null, 2), "utf8");
   }
   options.onProgress?.(
-    `[ir] 完成：${ir.components.length} 器件 / ${ir.nets.length} 网络 / 缓存 ${cachePath || "（未启用）"}`,
+    `[ir] 完成：${ir.components.length} 器件 / ${ir.nets.length} 网络 / 缓存 ${finalCachePath || "（未启用）"}`,
   );
   return result;
 }

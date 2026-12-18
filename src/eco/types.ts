@@ -50,11 +50,7 @@ export interface EcoSnapshot {
   pruned?: number;
 }
 
-export interface SnapshotOptions {
-  allowWide?: boolean;
-  maxFiles?: number;
-  maxBytes?: number;
-}
+export type { SnapshotOptions } from "../core/project-scope.js";
 
 export interface EcoPcbSyncResult {
   /** 是否尝试过同步（没有任何成功补丁时为 false） */

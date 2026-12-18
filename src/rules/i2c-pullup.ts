@@ -1,9 +1,10 @@
 /**
  * 规则 2：I2C 上拉。
  *
- * 只有「一端在 SDA/SCL 网络、另一端在电源网络」的电阻才算上拉；
- * 另一端在信号网络（串联电阻、终端电阻、接错到地）时不再逐颗报「上拉未接电源」error；
- * 真正没有任何电阻连接时才报 I2C_MISSING_PULLUP（带 code/evidence）。
+ * 只有「一端在 SDA/SCL 网络、另一端在电源网络」的电阻才算有效上拉；
+ * 串联电阻只有在其另一端网络确实能经电阻上拉到电源时才算有效；
+ * 没有任何有效上拉（含只挂了串联/终端电阻）报 error I2C_MISSING_PULLUP（带 code/evidence），
+ * 上拉接地报 I2C_PULLUP_TO_GROUND error；无法确定拓扑时给 info。
  */
 import type { Finding, Rule } from "./types.js";
 import { finding } from "./types.js";
@@ -99,19 +100,30 @@ export const i2cPullUpRule: Rule = {
       if (effective === 0) {
         const hasSeries = candidates.some((c) => c.status === "other");
         const hasGrounded = candidates.some((c) => c.status === "grounded");
+        // 串联电阻另一端网络若通过另一颗电阻上拉到电源，则视为有效上拉（串联限流/隔离电阻场景）
+        const seriesToPower = candidates.some((c) => {
+          if (c.status !== "other" || !c.otherNet) return false;
+          const farNet = ir.nets.find((n) => n.name === c.otherNet);
+          return (farNet?.connections ?? []).some((pin) => {
+            if (pin.designator === c.resistor) return false;
+            if (componentOf(ir, pin.designator)?.kind !== "resistor") return false;
+            return componentNets(ir, pin.designator).some((n) => n !== c.otherNet && isPowerNet(n));
+          });
+        });
         if (hasGrounded) {
           // 已有「上拉接地」错误，不再重复报「无有效上拉」
-        } else if (hasSeries) {
-          // 串联/终端/接错电阻：不报「未上拉」error，仅 info，交给人工复核
+        } else if (seriesToPower) {
+          // 经串联电阻另一端上拉到电源：有效上拉，不报错
+        } else if (hasSeries && !seriesToPower) {
           findings.push(
             finding(
               "I2C_PULLUP",
-              "info",
-              `${role} 网络未发现有效上拉`,
+              "error",
+              `${role} 网络无有效上拉`,
               `网络 ${net.name} 只有串联/其他网络连接的电阻（${candidates.map((c) => `${c.resistor}→${c.otherNet ?? "未知"}`).join("、")}），未发现接到电源的上拉`,
               { nets: [net.name], designators: resistorDesignators, pins: [] },
               { role, signal: role, net: net.name, candidates },
-              "I2C_NO_EFFECTIVE_PULLUP",
+              "I2C_MISSING_PULLUP",
             ),
           );
         } else if (candidates.every((c) => c.status === "unknown")) {

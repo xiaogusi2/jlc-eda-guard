@@ -82,7 +82,7 @@ export function renderHtmlReport(input: HtmlReportInput): string {
     ? semantic.ok
       ? `<p class="muted">语义审图模型：${esc(semantic.model)}</p>
   <pre class="summary">${esc(semantic.summary)}</pre>
-  ${semantic.truncated ? `<p class="muted">⚠️ 工程简报超过 60,000 字符，已截断（省略 ${String(semantic.omittedCount ?? 0)} 字符），AI 未看到完整工程。</p>` : ""}
+  ${semantic.truncated ? `<p class="muted">⚠️ 工程简报超过 60,000 字符，已截断（省略 ${String(semantic.omittedChars ?? 0)} 字符），AI 未看到完整工程。</p>` : ""}
   ${semantic.risks
     .map(
       (risk) => `<div class="cause">

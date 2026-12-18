@@ -34,6 +34,11 @@ function applyWriteAllowed(): boolean {
   return process.env.JLC_EDA_ALLOW_APPLY === "1" || process.argv.includes("--allow-apply");
 }
 
+/** 宽范围备份是服务端开关，不接受客户端/模型参数自报（JLC_EDA_ALLOW_WIDE_BACKUP=1 或 --allow-wide-backup）。 */
+function wideBackupAllowed(): boolean {
+  return process.env.JLC_EDA_ALLOW_WIDE_BACKUP === "1" || process.argv.includes("--allow-wide-backup");
+}
+
 const TOOLS = [
   {
     name: "inspect_project",
@@ -82,7 +87,7 @@ const TOOLS = [
   {
     name: "apply_eco",
     description:
-      "执行 ECO 修复：自动备份目录 + 前后截图 + 补丁 + 复检 + 对比报告 + HTML。必须显式传 confirm=true，且服务端需开启 JLC_EDA_ALLOW_APPLY=1 或 --allow-apply；未开启时只能调用 plan_eco 预览。",
+      "执行 ECO 修复：自动备份目录 + 前后截图 + 补丁 + 复检 + 对比报告 + HTML。必须显式传 confirm=true，且服务端需开启 JLC_EDA_ALLOW_APPLY=1 或 --allow-apply；未开启时只能调用 plan_eco 预览。宽范围备份（多 .eprj3 / 超预算目录）仅能由服务端开关 JLC_EDA_ALLOW_WIDE_BACKUP=1 或 --allow-wide-backup 开启，客户端参数无法绕过。",
     inputSchema: {
       type: "object",
       properties: {
@@ -90,10 +95,6 @@ const TOOLS = [
         confirm: { type: "boolean", description: "必须为 true 才会修改工程" },
         includeCircuitRepair: { type: "boolean" },
         autoValues: { type: "boolean", description: "缺参数值时是否自动写入推断值（默认 false，只给建议）" },
-        forceBackup: {
-          type: "boolean",
-          description: "工程目录含多个 .eprj3 或超出备份预算时需显式确认强制备份（公共目录仍拒绝）",
-        },
         noCache: { type: "boolean" },
       },
       required: ["project", "confirm"],
@@ -121,7 +122,6 @@ interface ToolArgs {
   confirm?: unknown;
   question?: unknown;
   autoValues?: unknown;
-  forceBackup?: unknown;
 }
 
 function getProject(args: ToolArgs): string {
@@ -148,11 +148,11 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
   const client = newClient();
 
   if (name === "inspect_project") {
-    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     return summarizeReport(outcome.report);
   }
   if (name === "run_rules") {
-    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     return {
       project: outcome.report.project,
       counts: outcome.run.counts,
@@ -161,11 +161,11 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
     };
   }
   if (name === "audit_bom") {
-    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     return outcome.bom;
   }
   if (name === "plan_eco") {
-    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, {
       projectPath,
       includeCircuitRepair,
@@ -174,7 +174,7 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
     return { plan, dryRun: true };
   }
   if (name === "explain_project") {
-    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const outcome = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     const plan = buildEcoPlan(outcome.ir, outcome.bom, outcome.run, {
       projectPath,
       includeCircuitRepair,
@@ -190,7 +190,7 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
       throw new Error("已禁用写入，只能调用 plan_eco 预览：请服务端设置 JLC_EDA_ALLOW_APPLY=1 或使用 --allow-apply 启动。");
     }
     if (args.confirm !== true) throw new Error("apply_eco 会修改工程文件：必须显式传 confirm=true（建议先用 plan_eco 预览）");
-    const before = await inspectProject(client, projectPath, { noCache, onProgress: log });
+    const before = await inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     const plan = buildEcoPlan(before.ir, before.bom, before.run, {
       projectPath,
       includeCircuitRepair,
@@ -205,9 +205,9 @@ async function callTool(name: string, rawArgs: unknown): Promise<unknown> {
       onProgress: log,
       syncPcb: isPcbConsistentWithSchematic(before.ir),
       beforeIr: before.ir,
-      snapshot: { allowWide: args.forceBackup === true },
+      snapshot: { allowWide: wideBackupAllowed() },
     });
-    const after = await inspectProject(client, projectPath, { noCache: true, onProgress: log });
+    const after = await inspectProject(client, projectPath, { noCache: true, onProgress: log, scope: { allowWide: wideBackupAllowed() } });
     const comparison = buildComparison(before.report, after.report, plan, apply);
     const html = renderHtmlReport({
       before: before.report,

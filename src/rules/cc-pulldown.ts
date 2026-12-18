@@ -3,7 +3,9 @@
  *
  * 真实拓扑判断：
  *  - 只有「一端在 CC 网络、另一端在 GND 网络」的电阻才算下拉；
- *  - 另一端在其他网络（串联 0Ω / ESD / 电阻跨接 CC1-CC2）不再报 error，最多 info；
+ *  - 另一端在其他网络（串联 0Ω / ESD）按 info 提示；
+ *  - 电阻一端在 CC、另一端悬空（未接地/未接任何网络）是真实错误，报 error；
+ *  - 电阻跨接 CC1 与 CC2 是真实错误，报 error；
  *  - CC1 与 CC2 只要网络同名就报「短接」error（与是否有下拉无关）；
  *  - 电阻两端网络从 IR 的引脚网络映射直接推导；无法确定（多端器件 / 两端同网别名）时跳过并记录 evidence。
  */
@@ -18,7 +20,7 @@ interface Candidate {
   resistor: string;
   otherNet: string | null;
   ohm: number | null;
-  status: "grounded" | "series" | "unknown";
+  status: "grounded" | "series" | "dangling" | "bridge" | "unknown";
 }
 
 export const ccPullDownRule: Rule = {
@@ -57,9 +59,31 @@ export const ccPullDownRule: Rule = {
             "CC_SHORT",
           ),
         );
+        const sharedResistors = [
+          ...new Set(
+            (ir.nets.find((n) => n.name === cc1Net)?.connections ?? [])
+              .filter((p) => componentOf(ir, p.designator)?.kind === "resistor")
+              .filter((p) => componentNets(ir, p.designator).some((n) => n !== cc1Net && isGroundNet(n)))
+              .map((p) => p.designator),
+          ),
+        ];
+        if (sharedResistors.length > 0) {
+          findings.push(
+            finding(
+              "CC_PULLDOWN",
+              "error",
+              `${connector} CC1/CC2 共用下拉电阻`,
+              `CC1 与 CC2 已短接在同一网络 ${cc1Net}，并用 ${sharedResistors.join("/")} 共用一颗下拉到地，Type-C 必须使用两颗独立 5.1kΩ 电阻分别下拉`,
+              { designators: [connector, ...sharedResistors], nets: [cc1Net], pins: [] },
+              { connector, channel: "CC1/CC2", net: cc1Net, resistors: sharedResistors },
+              "CC_SHARED_PULLDOWN",
+            ),
+          );
+        }
       }
 
       const validByChannel = new Map<"CC1" | "CC2", string[]>();
+      let bridgeReported = false;
 
       for (const channel of ["CC1", "CC2"] as const) {
         const netName = channel === "CC1" ? cc1Net : cc2Net;
@@ -96,9 +120,28 @@ export const ccPullDownRule: Rule = {
           // 电阻必须是两端器件，且另外恰好有一个不同网络；否则无法确定拓扑
           let status: Candidate["status"] = "unknown";
           let otherNet: string | null = null;
-          if (nets.length === 2 && others.length === 1 && others[0]) {
+          if (nets.length === 1) {
+            status = "dangling";
+          } else if (nets.length === 2 && others.length === 1 && others[0]) {
             otherNet = others[0];
-            status = isGroundNet(otherNet) ? "grounded" : "series";
+            if (isGroundNet(otherNet)) status = "grounded";
+            else if (otherNet === cc1Net || otherNet === cc2Net) {
+              status = "bridge";
+              if (!bridgeReported) {
+                bridgeReported = true;
+                findings.push(
+                  finding(
+                    "CC_PULLDOWN",
+                    "error",
+                    `${connector} CC1/CC2 之间跨接电阻`,
+                    `${designator} 跨接在 CC1 网络 ${cc1Net ?? "?"} 与 CC2 网络 ${cc2Net ?? "?"} 之间，Type-C 必须使用两颗独立 5.1kΩ 电阻分别下拉到 GND`,
+                    { designators: [connector, designator], nets: [cc1Net ?? "", cc2Net ?? ""].filter(Boolean), pins: [] },
+                    { connector, channel: "CC1/CC2", net: netName, candidates, resistor: designator, otherNet },
+                    "CC_PULLDOWN_BRIDGE",
+                  ),
+                );
+              }
+            } else status = "series";
           }
           const ohm = parseResistance(component?.value ?? "") ?? parseResistance(component?.name ?? "");
           candidates.push({ resistor: designator, otherNet, ohm, status });
@@ -136,6 +179,18 @@ export const ccPullDownRule: Rule = {
                 "CC_MISSING_PULLDOWN",
               ),
             );
+          } else if (candidates.some((c) => c.status === "dangling")) {
+            findings.push(
+              finding(
+                "CC_PULLDOWN",
+                "error",
+                `${connector} ${channel} 下拉电阻未接地/悬空`,
+                `网络 ${netName} 上的 ${candidates.filter((c) => c.status === "dangling").map((c) => c.resistor).join("/")} 另一端没有连接任何网络（悬空），${channel} 没有有效下拉到 GND`,
+                { designators: [connector, ...candidates.map((c) => c.resistor)], nets: [netName], pins: [] },
+                { connector, channel, net: netName, candidates },
+                "CC_PULLDOWN_UNCONNECTED",
+              ),
+            );
           } else if (candidates.some((c) => c.status === "series")) {
             // 另一端在其他网络（串联元件等）：不报 error，只给 info，避免误报
             findings.push(
@@ -149,7 +204,7 @@ export const ccPullDownRule: Rule = {
                 "CC_PULLDOWN_SERIES",
               ),
             );
-          } else if (!candidates.some((c) => c.status === "grounded")) {
+          } else if (!candidates.some((c) => c.status === "grounded" || c.status === "bridge")) {
             // 多端器件/网络别名等无法确定：跳过并记录 evidence
             findings.push(
               finding(
@@ -165,23 +220,7 @@ export const ccPullDownRule: Rule = {
           }
         }
       }
-
-      const cc1Valid = validByChannel.get("CC1") ?? [];
-      const cc2Valid = validByChannel.get("CC2") ?? [];
-      const shared = cc1Valid.find((r) => cc2Valid.includes(r));
-      if (shared) {
-        findings.push(
-          finding(
-            "CC_PULLDOWN",
-            "error",
-            `${connector} CC1/CC2 短接共用下拉电阻`,
-            `CC1 与 CC2 都通过 ${shared} 下拉，Type-C 必须使用两颗独立 5.1kΩ 电阻`,
-            { designators: [connector, shared], nets: [cc1Net ?? "", cc2Net ?? ""].filter(Boolean), pins: [] },
-            { connector, sharedResistor: shared, candidates: [shared] },
-            "CC_SHARED_PULLDOWN",
-          ),
-        );
-      }
+      // CC1/CC2 共网时，上面已由 CC_SHORT + CC_SHARED_PULLDOWN（有共用地电阻时）报错。
     }
 
     return findings;

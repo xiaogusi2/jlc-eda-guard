@@ -96,8 +96,8 @@ const log = (message: string): void => {
   process.stderr.write(`${message}\n`);
 };
 
-async function inspect(client: LcedaClient, projectPath: string, noCache: boolean): Promise<ReportData> {
-  const { ir } = await extractProjectIR(client, projectPath, { noCache, onProgress: log });
+async function inspect(client: LcedaClient, projectPath: string, noCache: boolean, allowWide: boolean): Promise<ReportData> {
+  const { ir } = await extractProjectIR(client, projectPath, { noCache, onProgress: log, scope: { allowWide } });
   const run = runRules(ir);
   return buildReport(ir, run, auditBom(ir));
 }
@@ -108,7 +108,7 @@ async function main(): Promise<void> {
   const client = new LcedaClient({ workDir: join(process.cwd(), "data", "tmp") });
 
   log(`[eco] 工程：${projectPath}`);
-  const { ir } = await extractProjectIR(client, projectPath, { noCache: options.noCache, onProgress: log });
+  const { ir } = await extractProjectIR(client, projectPath, { noCache: options.noCache, onProgress: log, scope: { allowWide: options.forceBackup } });
   const run = runRules(ir);
   const bom = auditBom(ir);
   const before = buildReport(ir, run, bom);
@@ -154,7 +154,7 @@ async function main(): Promise<void> {
     snapshot: { allowWide: options.forceBackup },
   });
 
-  const afterReport = await inspect(client, projectPath, true);
+  const afterReport = await inspect(client, projectPath, true, options.forceBackup);
   const afterMarkdown = reportToMarkdown(afterReport);
   const afterJson = join(options.outDir, `${stem}-after.json`);
   const afterMd = join(options.outDir, `${stem}-after.md`);

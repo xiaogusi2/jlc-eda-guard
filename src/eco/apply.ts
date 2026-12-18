@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { LcedaClient, LcedaSession } from "../eda-bridge/client.js";
 import { toCliPath } from "../eda-bridge/client.js";
 import { assertSafeEcoPlan } from "../core/constraints.js";
-import { assertProjectScope, snapshotCopyFilter, type SnapshotOptions } from "../core/project-scope.js";
+import { SNAPSHOT_MARKER, assertProjectScope, snapshotCopyFilter, type SnapshotOptions } from "../core/project-scope.js";
 import type { ProjectIR } from "../eprj3/types.js";
 import { buildAddResistorPatchScript, buildPcbSyncScript, buildPropertyPatchScript, buildScreenshotScript } from "./scripts.js";
 import type { EcoApplyResult, EcoPatch, EcoPatchResult, EcoPcbSyncResult, EcoPlan, EcoSnapshot } from "./types.js";
@@ -14,21 +14,47 @@ export type { SnapshotOptions } from "../core/project-scope.js";
 
 export const DEFAULT_SNAPSHOT_KEEP = 20;
 
-/** 按修改时间保留最近 keep 份备份，返回被清理的目录名。 */
-export function pruneSnapshots(backupRoot: string, options: { keep?: number } = {}): string[] {
+interface SnapshotMarker {
+  project: string;
+  createdAt: string;
+}
+
+/** 读取本工具写入的快照标记；没有标记的目录不是本工具生成的快照，绝不删除。 */
+export function readSnapshotMarker(dir: string): SnapshotMarker | null {
+  try {
+    const raw = JSON.parse(readFileSync(join(dir, SNAPSHOT_MARKER), "utf8")) as Partial<SnapshotMarker>;
+    if (typeof raw.project !== "string" || raw.project === "") return null;
+    return { project: raw.project, createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "" };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 按「工程名」分组、每组按修改时间保留最近 keep 份备份，只清理带本工具标记文件的目录，
+ * 返回被清理的目录名。未标记目录（用户自己的文件/其他工具备份）永远不会被删除。
+ */
+export function pruneSnapshots(backupRoot: string, options: { keep?: number; project?: string } = {}): string[] {
   const keep = Math.max(0, Math.floor(options.keep ?? DEFAULT_SNAPSHOT_KEEP));
   if (!existsSync(backupRoot)) return [];
-  const dirs = readdirSync(backupRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => {
-      const full = join(backupRoot, entry.name);
-      return { name: entry.name, full, mtimeMs: statSync(full).mtimeMs };
-    })
-    .sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
+  const groups = new Map<string, Array<{ name: string; full: string; mtimeMs: number }>>();
+  for (const entry of readdirSync(backupRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const full = join(backupRoot, entry.name);
+    const marker = readSnapshotMarker(full);
+    if (!marker) continue;
+    if (options.project !== undefined && marker.project !== options.project) continue;
+    const list = groups.get(marker.project) ?? [];
+    list.push({ name: entry.name, full, mtimeMs: statSync(full).mtimeMs });
+    groups.set(marker.project, list);
+  }
   const removed: string[] = [];
-  for (const dir of dirs.slice(keep)) {
-    rmSync(dir.full, { recursive: true, force: true });
-    removed.push(dir.name);
+  for (const dirs of groups.values()) {
+    dirs.sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
+    for (const dir of dirs.slice(keep)) {
+      rmSync(dir.full, { recursive: true, force: true });
+      removed.push(dir.name);
+    }
   }
   return removed;
 }
@@ -45,13 +71,15 @@ export function createSnapshot(projectPath: string, backupRoot: string, options:
   // .eprj3 是「目录清单文件」，工程实体是它所在的目录；快照必须整目录复制，
   // 但用 filter 排除 .git/node_modules/data/tmp/dist 等明显非工程内容
   cpSync(projectDir, backupDir, { recursive: true, force: true, filter: snapshotCopyFilter(projectDir) });
-  const pruned = pruneSnapshots(backupRoot, { keep: DEFAULT_SNAPSHOT_KEEP });
+  writeFileSync(join(backupDir, SNAPSHOT_MARKER), JSON.stringify({ project: stem, createdAt } satisfies SnapshotMarker), "utf8");
+  const pruned = pruneSnapshots(backupRoot, { keep: DEFAULT_SNAPSHOT_KEEP, project: stem });
   return { backupDir, createdAt, files: countFiles(backupDir), pruned: pruned.length };
 }
 
 function countFiles(dir: string): number {
   let total = 0;
   for (const entry of readdirSync(dir)) {
+    if (entry === SNAPSHOT_MARKER) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) total += countFiles(full);
     else total += 1;
@@ -200,6 +228,11 @@ export async function applyEcoPlan(
   plan: EcoPlan,
   options: ApplyOptions,
 ): Promise<EcoApplyResult> {
+  if (resolve(options.beforeIr.projectMeta.sourcePath) !== resolve(plan.projectPath)) {
+    throw new Error(
+      `ECO 安全护栏拒绝执行：beforeIr 来自 ${options.beforeIr.projectMeta.sourcePath}，与计划工程 ${plan.projectPath} 不一致`,
+    );
+  }
   // 护栏校验发生在快照与任何写入之前：不通过则整个计划拒绝执行
   assertSafeEcoPlan(plan, options.beforeIr);
   const snapshot = createSnapshot(plan.projectPath, options.backupRoot, options.snapshot ?? {});

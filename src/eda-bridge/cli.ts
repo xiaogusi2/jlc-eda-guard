@@ -145,7 +145,7 @@ export async function runCli(cliPath: string, args: readonly string[], timeoutMs
 /**
  * 从可能带有前导空行 / 日志的输出里截出 JSON envelope：
  *  1) 整段文本就是 JSON；
- *  2) 最后一行（常见 CLI 输出把 envelope 放在最后一行）；
+ *  2) 最后一行（常见 CLI 输出把 envelope 放在最后一行；必须含布尔 ok，避免把末尾日志 JSON 误当结果）；
  *  3) 花括号平衡扫描（跳过字符串与转义），优先返回含 ok 字段的完整对象。
  */
 export function extractJsonObject(text: string): string | null {
@@ -167,7 +167,7 @@ export function extractJsonObject(text: string): string | null {
   const lines = cleaned.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0);
   for (let i = lines.length - 1; i >= 0; i -= 1) {
     const parsed = tryParse(lines[i] as string);
-    if (parsed) return JSON.stringify(parsed);
+    if (parsed && typeof parsed.ok === "boolean") return JSON.stringify(parsed);
   }
 
   let fallback: string | null = null;

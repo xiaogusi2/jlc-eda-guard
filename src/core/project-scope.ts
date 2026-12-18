@@ -11,6 +11,8 @@ import { basename, dirname, join, parse, resolve } from "node:path";
 
 export const DEFAULT_MAX_FILES = 2000;
 export const DEFAULT_MAX_BYTES = 500 * 1024 * 1024;
+/** 快照目录标记文件名与格式（只清理带标记的目录，且按工程分组保留） */
+export const SNAPSHOT_MARKER = ".jlc-eda-guard-snapshot";
 
 /** 明显不是 EDA 工程内容的目录/文件，备份与指纹遍历时排除。 */
 export const SNAPSHOT_EXCLUDED_NAMES: ReadonlySet<string> = new Set([
@@ -145,20 +147,22 @@ export function assertProjectScope(projectDir: string, options: SnapshotOptions 
     ...(options.maxBytes !== undefined ? { maxBytes: options.maxBytes } : {}),
   });
   if (options.allowWide) return scan;
+  const what = purpose === "snapshot" ? "备份" : "建缓存";
+  const hint = purpose === "snapshot" ? "或确认后使用 --force-backup 手动确认" : "确认后使用 --force-backup，或用 --no-cache 跳过缓存";
   if (scan.eprj3Files.length > 1) {
     throw new Error(
-      `工程目录内发现 ${String(scan.eprj3Files.length)} 个 .eprj3 文件（${scan.eprj3Files.join("、")}），拒绝自动${purpose === "snapshot" ? "备份" : "建缓存"}；请将工程放入独立目录，或确认后使用 --force-backup 手动确认。`,
+      `工程目录内发现 ${String(scan.eprj3Files.length)} 个 .eprj3 文件（${scan.eprj3Files.join("、")}），拒绝自动${what}；请将工程放入独立目录，${hint}。`,
     );
   }
   if (scan.exceeded === "files") {
     throw new Error(
-      `工程目录文件数超过自动${purpose === "snapshot" ? "备份" : "建缓存"}预算（>${String(options.maxFiles ?? DEFAULT_MAX_FILES)} 个），请确认目录内容，或使用 --force-backup 手动确认。`,
+      `工程目录文件数超过自动${what}预算（>${String(options.maxFiles ?? DEFAULT_MAX_FILES)} 个），请确认目录内容，${hint}。`,
     );
   }
   if (scan.exceeded === "bytes") {
     const mb = ((options.maxBytes ?? DEFAULT_MAX_BYTES) / 1024 / 1024).toFixed(0);
     throw new Error(
-      `工程目录大小超过自动${purpose === "snapshot" ? "备份" : "建缓存"}预算（>${mb}MB），请确认目录内容，或使用 --force-backup 手动确认。`,
+      `工程目录大小超过自动${what}预算（>${mb}MB），请确认目录内容，${hint}。`,
     );
   }
   return scan;

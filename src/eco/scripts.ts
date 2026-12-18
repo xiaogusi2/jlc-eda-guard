@@ -121,14 +121,22 @@ export function buildAddResistorPatchScript(patch: EcoPatch): string {
   const pin = (geom.value || []).find((p) => String(p.pinName).toUpperCase() === pinName.toUpperCase());
   if (!pin) return { ok: false, error: "引脚不存在: " + pinName + "；已有 " + (geom.value || []).map((p) => p.pinName).join(",") };
 
-  // 下一个 R 位号：优先用规划阶段按 IR 全量 R 位号（跨页）算好的位号，否则回退到当前页扫描
+  // 放置前预检位号占用（跨页）：规划阶段给出的位号若已被占用，或未给出，则取全工程最大 R 序号 + 1 的下一个空闲位号
+  const allComps = (await eda.sch_PrimitiveComponent.getAll(undefined, true)) || [];
+  const taken = new Set(allComps.map((c) => c.getState_Designator() || "").filter(Boolean));
   let maxR = 0;
-  for (const c of comps0 || []) {
-    const d = c.getState_Designator() || "";
+  for (const d of taken) {
     const m = /^R(\\d+)$/.exec(d);
     if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
   }
-  const designator = ${JSON.stringify(plannedDesignator)} || ("R" + (maxR + 1));
+  const planned = ${JSON.stringify(plannedDesignator)};
+  let designator = planned && !taken.has(planned) ? planned : "";
+  if (!designator) {
+    let n = maxR + 1;
+    while (taken.has("R" + n)) n++;
+    designator = "R" + n;
+  }
+  if (taken.has(designator)) return { ok: false, error: "位号预检失败：位号已被占用 " + designator };
 
   // 排版避让：读取图页上全部图元（器件/导线/文本/属性/二进制对象如图像/图形）的包围盒
   let srcBox = null;

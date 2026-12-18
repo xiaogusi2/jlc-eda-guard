@@ -14,7 +14,7 @@ import {
   validateEcoPlan,
 } from "../src/core/constraints.js";
 import type { EcoPatch, EcoPlan } from "../src/eco/types.js";
-import { createSnapshot } from "../src/eco/apply.js";
+import { applyEcoPlan, createSnapshot } from "../src/eco/apply.js";
 import { buildEcoPlan } from "../src/eco/planner.js";
 import { auditBom } from "../src/bom/audit.js";
 import { runRules } from "../src/rules/index.js";
@@ -408,6 +408,25 @@ test("createSnapshot：修改前整目录快照（含嵌套文件）且不修改
     assert.equal(readFileSync(join(snapshot.backupDir, "pcb.epcb2"), "utf8"), "pcb-bytes");
     // 原工程仍在原位且内容不变
     assert.equal(readFileSync(join(projectDir, "proj.eprj3"), "utf8"), '{"format":"folder"}');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("applyEcoPlan：beforeIr 与 plan.projectPath 不一致时在快照/写入前拒绝", async () => {
+  const root = mkdtempSync(join(tmpdir(), "jlc-eda-ir-mismatch-"));
+  try {
+    const backupRoot = join(root, "backups");
+    const workDir = join(root, "work");
+    const plan = planWith(validPatches());
+    // IR 来自 C:/memory/unit-test.eprj3，plan 指向 C:/x/project.eprj3
+    assert.notEqual(IR.projectMeta.sourcePath, plan.projectPath);
+    await assert.rejects(
+      () => applyEcoPlan({} as never, plan, { backupRoot, workDir, beforeIr: IR }),
+      /ECO 安全护栏拒绝执行：beforeIr 来自/,
+    );
+    assert.equal(existsSync(backupRoot), false);
+    assert.equal(existsSync(workDir), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

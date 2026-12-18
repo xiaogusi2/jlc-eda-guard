@@ -405,8 +405,25 @@ test("规则 1 边界：串联 0Ω / ESD 保护 / CC1-CC2 跨接 / 多引脚器�
     ],
   });
   const bridgeFindings = ccPullDownRule.run(bridge);
-  assert.equal(bridgeFindings.filter((f) => f.severity === "error").length, 0);
-  assert.equal(bridgeFindings.filter((f) => f.code === "CC_PULLDOWN_SERIES").length, 2);
+  assert.equal(bridgeFindings.filter((f) => f.severity === "error").length, 1);
+  assert.equal(bridgeFindings.filter((f) => f.code === "CC_PULLDOWN_BRIDGE").length, 1);
+
+  // 电阻一端接 CC、另一端悬空（只有一个网络）：真实错误，报 error
+  const dangling = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "5.1k" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "5.1k" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("R1", "1", "1")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("R2", "1", "1")]),
+      makeNet("GND", [pin("R2", "2", "2")]),
+    ],
+  });
+  const danglingFindings = ccPullDownRule.run(dangling);
+  assert.equal(danglingFindings.filter((f) => f.severity === "error").length, 1);
+  assert.equal(danglingFindings.filter((f) => f.code === "CC_PULLDOWN_UNCONNECTED").length, 1);
 
   // 多引脚器件（3 个网络）无法确定两端拓扑：info UNKNOWN，不报 error
   const multiPin = makeIR({
@@ -440,8 +457,23 @@ test("规则 2 边界：串联/终端电阻不算上拉；仅 SDA 上拉而 SCL 
     ],
   });
   const seriesFindings = i2cPullUpRule.run(series);
-  assert.equal(seriesFindings.filter((f) => f.severity === "error").length, 0);
-  assert.ok(seriesFindings.some((f) => f.code === "I2C_NO_EFFECTIVE_PULLUP"));
+  assert.equal(seriesFindings.filter((f) => f.severity === "error").length, 1);
+  assert.ok(seriesFindings.some((f) => f.code === "I2C_MISSING_PULLUP" && f.severity === "error"));
+
+  // 串联电阻另一端网络经另一颗电阻上拉到电源：有效上拉，放行
+  const seriesThenPullup = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "100" }),
+      makeComponent({ designator: "R2", kind: "resistor", value: "4.7k" }),
+    ],
+    nets: [
+      makeNet("I2C_SDA", [pin("U1", "1", "SDA"), pin("R1", "1", "1")]),
+      makeNet("SDA_PROTECTED", [pin("R1", "2", "2"), pin("R2", "1", "1")]),
+      makeNet("VCC", [pin("R2", "2", "2")]),
+    ],
+  });
+  assert.equal(i2cPullUpRule.run(seriesThenPullup).filter((f) => f.severity === "error").length, 0);
 
   // SDA 有上拉，SCL 没有
   const half = makeIR({

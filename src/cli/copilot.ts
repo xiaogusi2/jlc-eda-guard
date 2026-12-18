@@ -202,6 +202,9 @@ interface CopilotState {
   after: InspectOutcome | null;
   planBefore: EcoPlan;
   planAfter: EcoPlan | null;
+  /** 最新一次体检结果与对应计划（AI 工具刷新、复检后更新；apply 一律以它们为准） */
+  latest: InspectOutcome;
+  latestPlan: EcoPlan;
   applyResult: EcoApplyResult | null;
   comparisonMd: string | null;
   aiSemantic: AiResult<AiSemanticReview> | null;
@@ -210,8 +213,8 @@ interface CopilotState {
   beforeScreenshot: string | null;
 }
 
-async function doInspect(client: LcedaClient, projectPath: string, noCache: boolean): Promise<InspectOutcome> {
-  return inspectProject(client, projectPath, { noCache, onProgress: log });
+async function doInspect(client: LcedaClient, projectPath: string, noCache: boolean, allowWide: boolean): Promise<InspectOutcome> {
+  return inspectProject(client, projectPath, { noCache, onProgress: log, scope: { allowWide } });
 }
 
 function buildPlan(stateProbe: InspectOutcome, projectPath: string, includeCircuitRepair: boolean): EcoPlan {
@@ -250,7 +253,12 @@ async function confirmApply(plan: EcoPlan, description: string): Promise<boolean
 
 /** 执行修复 + 复检 + 对比 + 可选视觉复核，并把文件写入 bundle。 */
 async function performApply(state: CopilotState, autoConfirm: boolean): Promise<void> {
-  const plan = state.planBefore.patches.length > 0 ? state.planBefore : state.planAfter ?? state.planBefore;
+  const probe = state.latest;
+  const plan = state.latestPlan;
+  if (plan.patches.length === 0) {
+    log("[copilot] 没有可执行的 ECO 补丁，未修改工程");
+    return;
+  }
   if (!state.options.yes && !autoConfirm) {
     const ok = await confirmApply(plan, state.options.desc);
     if (!ok) {
@@ -262,16 +270,18 @@ async function performApply(state: CopilotState, autoConfirm: boolean): Promise<
     backupRoot: join(process.cwd(), "data", "backups"),
     workDir: join(process.cwd(), "data", "tmp"),
     onProgress: log,
-    syncPcb: isPcbConsistentWithSchematic(state.before.ir),
-    beforeIr: state.before.ir,
+    syncPcb: isPcbConsistentWithSchematic(probe.ir),
+    beforeIr: probe.ir,
     snapshot: { allowWide: state.options.forceBackup },
   });
   state.applyResult = applyResult;
   state.bundle.writeJson("apply.json", applyResult);
-  const after = await doInspect(state.client, state.projectPath, true);
+  const after = await doInspect(state.client, state.projectPath, true, state.options.forceBackup);
   state.after = after;
   state.planAfter = buildPlanFor(after, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
-  state.comparisonMd = buildComparison(state.before.report, after.report, plan, applyResult);
+  state.latest = after;
+  state.latestPlan = state.planAfter;
+  state.comparisonMd = buildComparison(probe.report, after.report, plan, applyResult);
   state.bundle.writeJson("after.json", after.report);
   state.bundle.writeText("report-after.md", reportToMarkdown(after.report));
   state.bundle.writeText("compare.md", state.comparisonMd);
@@ -468,15 +478,23 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
       if (ai) {
         const executor = async (name: string, argsJson: string): Promise<string> => {
           if (name === "inspect_project") {
-            const fresh = await doInspect(state.client, state.projectPath, true);
-            state.planAfter = buildPlanFor(fresh, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
+            const fresh = await doInspect(state.client, state.projectPath, true, state.options.forceBackup);
+            const freshPlan = buildPlanFor(fresh, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
+            state.latest = fresh;
+            state.latestPlan = freshPlan;
+            state.planAfter = freshPlan;
             return JSON.stringify({ summary: summarizeReport(fresh.report), findings: fresh.run.findings });
           }
           if (name === "audit_bom") {
-            return JSON.stringify(state.before.bom);
+            return JSON.stringify(state.latest.bom);
           }
           if (name === "plan_eco") {
-            return JSON.stringify(state.planBefore);
+            const fresh = await doInspect(state.client, state.projectPath, true, state.options.forceBackup);
+            const freshPlan = buildPlanFor(fresh, state.projectPath, state.options.includeCircuitRepair, state.options.autoValues);
+            state.latest = fresh;
+            state.latestPlan = freshPlan;
+            state.planAfter = freshPlan;
+            return JSON.stringify(freshPlan);
           }
           if (name === "apply_eco") {
             let parsed: { confirm?: unknown } = {};
@@ -487,7 +505,7 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
             }
             if (parsed.confirm !== true) return JSON.stringify({ executed: false, message: "apply_eco 需要 confirm=true；请先向用户确认。" });
             if (!state.options.yes) {
-              process.stdout.write(`AI 请求执行 ECO 修改。\n${planSummaryLines(state.planBefore).join("\n")}\n`);
+              process.stdout.write(`AI 请求执行 ECO 修改。\n${planSummaryLines(state.latestPlan).join("\n")}\n`);
               const answer = await rl.question("确认执行以上修改？请输入 y 确认，其他任意输入将取消：");
               if (!/^y(es)?$/i.test(answer.trim())) return JSON.stringify({ executed: false, message: "用户已取消修改。" });
             }
@@ -540,9 +558,9 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
           process.stdout.write(`AI 调用失败，已降级到本地确定性解读：${outcome.error}\n`);
           const fallback = analyzeProject({
             projectPath: state.projectPath,
-            run: state.before.run,
-            bom: state.before.bom,
-            plan: state.planBefore,
+            run: state.latest.run,
+            bom: state.latest.bom,
+            plan: state.latestPlan,
             question,
           });
           process.stdout.write(`${fallback.summary}\n${formatCauseLines(fallback.causes)}\n\n`);
@@ -550,16 +568,16 @@ async function interactiveLoop(state: CopilotState): Promise<void> {
       } else {
         const answer = analyzeProject({
           projectPath: state.projectPath,
-          run: state.applyResult && state.after ? state.after.run : state.before.run,
-          bom: state.applyResult && state.after ? state.after.bom : state.before.bom,
-          plan: state.planAfter ?? state.planBefore,
+          run: state.latest.run,
+          bom: state.latest.bom,
+          plan: state.latestPlan,
           question,
         });
         process.stdout.write(`\n${answer.summary}\n`);
         process.stdout.write(formatCauseLines(answer.causes) + "\n");
         appendFileSync(transcriptPath, JSON.stringify({ at: new Date().toISOString(), role: "assistant", mode: "deterministic", summary: answer.summary }) + "\n", "utf8");
-        if (wantsApply && (state.planBefore.patches.length > 0 || (state.planAfter?.patches.length ?? 0) > 0)) {
-          const answerConfirm = await rl.question(`检测到修复意图，是否执行 ${String(state.planBefore.patches.length)} 条 ECO 补丁？[y/N] `);
+        if (wantsApply && state.latestPlan.patches.length > 0) {
+          const answerConfirm = await rl.question(`检测到修复意图，是否执行 ${String(state.latestPlan.patches.length)} 条 ECO 补丁？[y/N] `);
           if (/^y(es)?$/i.test(answerConfirm.trim())) {
             await performApply(state, true);
             process.stdout.write(
@@ -593,6 +611,7 @@ async function main(): Promise<void> {
   const before = await inspectProject(client, projectPath, {
     noCache: options.noCache,
     onProgress: log,
+    scope: { allowWide: options.forceBackup },
   });
   const planBefore = buildPlanFor(before, projectPath, options.includeCircuitRepair, options.autoValues);
 
@@ -633,6 +652,8 @@ async function main(): Promise<void> {
     after: null,
     planBefore,
     planAfter: null,
+    latest: before,
+    latestPlan: planBefore,
     applyResult: null,
     comparisonMd: null,
     aiSemantic,

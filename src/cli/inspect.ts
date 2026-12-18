@@ -16,6 +16,7 @@ interface CliOptions {
   markdownPath?: string;
   outDir: string;
   noCache: boolean;
+  forceBackup: boolean;
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
@@ -23,6 +24,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
     project: "",
     outDir: join(process.cwd(), "data", "tmp", "reports"),
     noCache: false,
+    forceBackup: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -45,6 +47,9 @@ function parseArgs(argv: readonly string[]): CliOptions {
       case "--no-cache":
         options.noCache = true;
         break;
+      case "--force-backup":
+        options.forceBackup = true;
+        break;
       case "--help":
       case "-h":
         printHelp();
@@ -66,7 +71,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
 function printHelp(): void {
   process.stdout.write(
     [
-      "用法：npm run inspect -- --project <工程.eprj3> [--json out.json] [--md out.md] [--out-dir dir] [--no-cache]",
+      "用法：npm run inspect -- --project <工程.eprj3> [--json out.json] [--md out.md] [--out-dir dir] [--no-cache] [--force-backup]",
       "",
       "输出：data/tmp/reports/<工程名>-<时间戳>.json 与 .md",
     ].join("\n") + "\n",
@@ -86,6 +91,7 @@ async function main(): Promise<void> {
   const { ir, fromCache, cachePath } = await extractProjectIR(client, projectPath, {
     noCache: options.noCache,
     onProgress: log,
+    scope: { allowWide: options.forceBackup },
   });
   log(`[inspect] IR ${fromCache ? "来自缓存" : "新提取"}：${cachePath}`);
 

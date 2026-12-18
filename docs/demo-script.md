@@ -15,7 +15,7 @@ npm run typecheck
 npm test
 ```
 
-- 台词：“确定性核心不依赖大模型，73 个单元测试覆盖 ProjectIR 后置计算与 DRC 跨页去重、6 条规则及 CC/I2C 边界、BOM 字典与换料费估算、安全护栏、快照范围与指纹缓存、ZIP 解包与 AI 降级、MCP 写入门禁，离线一秒内全绿。”
+- 台词：“确定性核心不依赖大模型，83 个单元测试覆盖 ProjectIR 后置计算与 DRC 跨页去重、6 条规则及 CC/I2C 边界、BOM 字典与换料费估算、安全护栏、快照范围与指纹缓存、ZIP 解包与 AI 降级、MCP 写入门禁，离线一秒内全绿。”
 
 ## 2. 只读体检 + 问题定位（0:35–1:10，屏幕：终端 + 打开 report/对比）
 
@@ -78,7 +78,7 @@ npm run mcp
 
 ## 录制前检查清单
 
-- [ ] `npm test` 全绿（73/73）
+- [ ] `npm test` 全绿（83/83）
 - [ ] `_test/protocol-fixture/示例工程_快速入门.eprj3` 处于修复前状态（4 错 / 7 警）；若不是，从备份恢复再录
 - [ ] EDA 未打开占用该工程；`lceda-pro` CLI 路径可用（默认 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`）
 - [ ] 终端宽度 ≥ 120 列，中文不乱码（UTF-8）

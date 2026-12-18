@@ -5,6 +5,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, wr
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSnapshot, pruneSnapshots } from "../src/eco/apply.js";
+import { SNAPSHOT_MARKER } from "../src/core/project-scope.js";
+
+function markSnapshot(dir: string, project = "proj"): void {
+  writeFileSync(join(dir, SNAPSHOT_MARKER), JSON.stringify({ project, createdAt: new Date().toISOString() }), "utf8");
+}
 
 function tempRoot(prefix: string): string {
   return mkdtempSync(join(tmpdir(), prefix));
@@ -73,7 +78,7 @@ test("createSnapshot：filter 排除 .git/node_modules/data/tmp/dist 等非工�
   }
 });
 
-test("pruneSnapshots：按修改时间保留最近 keep 份", () => {
+test("pruneSnapshots：只清理带标记的目录，并按工程分组保留最近 keep 份；未标记目录永不删除", () => {
   const root = tempRoot("jlc-bk-prune-");
   const backupRoot = join(root, "backups");
   mkdirSync(backupRoot, { recursive: true });
@@ -81,11 +86,27 @@ test("pruneSnapshots：按修改时间保留最近 keep 份", () => {
   for (let i = 0; i < 5; i += 1) {
     const dir = join(backupRoot, `snap-${i}`);
     mkdirSync(dir);
+    markSnapshot(dir, "projA");
     utimesSync(dir, base + i * 10, base + i * 10);
   }
+  for (let i = 0; i < 3; i += 1) {
+    const dir = join(backupRoot, `other-${i}`);
+    mkdirSync(dir);
+    markSnapshot(dir, "projB");
+    utimesSync(dir, base + i * 10, base + i * 10);
+  }
+  mkdirSync(join(backupRoot, "user-dir"));
+  writeFileSync(join(backupRoot, "user-dir", "keep.txt"), "keep", "utf8");
   const removed = pruneSnapshots(backupRoot, { keep: 2 });
-  assert.deepEqual(removed.sort(), ["snap-0", "snap-1", "snap-2"]);
-  assert.deepEqual(readdirSync(backupRoot).sort(), ["snap-3", "snap-4"]);
+  // 未指定工程时按工程分组各自清理：projA 5 份保留 2（删 snap-0/1/2），projB 3 份保留 2（删 other-0）
+  assert.deepEqual(removed.sort(), ["other-0", "snap-0", "snap-1", "snap-2"]);
+  assert.deepEqual(readdirSync(backupRoot).sort(), ["other-1", "other-2", "snap-3", "snap-4", "user-dir"]);
+  // 按工程分组：projA 的清理不会影响 projB
+  assert.equal(existsSync(join(backupRoot, "other-1")), true);
+  // 指定 project 只清理该工程
+  const removedB = pruneSnapshots(backupRoot, { keep: 1, project: "projB" });
+  assert.deepEqual(removedB.sort(), ["other-1"]);
+  assert.equal(existsSync(join(backupRoot, "user-dir", "keep.txt")), true);
   assert.deepEqual(pruneSnapshots(join(root, "missing")), []);
   rmSync(root, { recursive: true, force: true });
 });
@@ -100,6 +121,7 @@ test("createSnapshot：每次备份后自动保留最近 20 份", () => {
   for (let i = 0; i < 20; i += 1) {
     const dir = join(backupRoot, `old-${String(i).padStart(2, "0")}`);
     mkdirSync(dir);
+    markSnapshot(dir, "proj");
     utimesSync(dir, base + i * 10, base + i * 10);
   }
   const snap = createSnapshot(p, backupRoot);

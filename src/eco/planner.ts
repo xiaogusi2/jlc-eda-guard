@@ -215,51 +215,19 @@ export function proposeValue(ir: ProjectIR, item: BomItem): string {
 }
 
 /**
- * 局部电源网络选择（不再全局兜底 "VCC"）：
- *  1) 优先锚点器件自身的 VCC/VDD/VBUS 等电源引脚所在网络；
- *  2) 否则在信号网所在连通子图内查找器件连接的电源网络；
- *  3) 都取不到返回 null（调用方不生成补丁，并把原因写入报告 notes）。
+ * 局部电源网络选择（不跨器件扩散、不全局兜底 "VCC"）：
+ *  只查看锚点器件自身引脚连接的 VCC/VDD/VBUS 等电源网络，取连接数最多者；
+ *  锚点自身没有电源引脚就返回 null（调用方不生成补丁，并把原因写入报告 notes），
+ *  避免多电源域板子（3.3V/5V 并存）给 I2C 接到错误的上拉电压。
  */
 export function pickPowerNet(ir: ProjectIR, netName: string, anchorDesignator?: string): string | null {
   const isSupply = (name: string): boolean => isPowerNet(name) && !/GND/i.test(name);
-  const sorted = (names: Iterable<string>): string | null => {
-    const unique = [...new Set(names)].filter(isSupply);
-    const scored = unique
-      .map((name) => ({ name, count: ir.nets.find((n) => n.name === name)?.connections.length ?? 0 }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "en"));
-    return scored[0]?.name ?? null;
-  };
-
   const anchor = anchorDesignator ?? ir.nets.find((n) => n.name === netName)?.connections[0]?.designator;
-  if (anchor) {
-    const anchorNet = sorted(componentNets(ir, anchor).filter((n) => n !== netName));
-    if (anchorNet) return anchorNet;
-  }
-
-  // 信号网所在连通子图（跨器件-网络双向 BFS）
-  const designators = new Set<string>();
-  const visitedNets = new Set<string>([netName]);
-  const queueNets: string[] = [netName];
-  while (queueNets.length > 0) {
-    const current = queueNets.shift() as string;
-    const net = ir.nets.find((n) => n.name === current);
-    for (const pin of net?.connections ?? []) {
-      if (designators.has(pin.designator)) continue;
-      designators.add(pin.designator);
-      for (const otherNet of componentNets(ir, pin.designator)) {
-        if (visitedNets.has(otherNet)) continue;
-        visitedNets.add(otherNet);
-        queueNets.push(otherNet);
-      }
-    }
-  }
-  const supplyNames: string[] = [];
-  for (const designator of designators) {
-    for (const name of componentNets(ir, designator)) {
-      if (isSupply(name) && !visitedNets.has(name)) supplyNames.push(name);
-    }
-  }
-  // 连通子图遍历已包含电源网（visitedNets），这里直接收集所有电源网
-  const allSupply = [...visitedNets].filter(isSupply);
-  return sorted([...supplyNames, ...allSupply]);
+  if (!anchor) return null;
+  const candidates = [...new Set(componentNets(ir, anchor))].filter((name) => isSupply(name) && name !== netName);
+  if (candidates.length === 0) return null;
+  const scored = candidates
+    .map((name) => ({ name, count: ir.nets.find((n) => n.name === name)?.connections.length ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "en"));
+  return scored[0]?.name ?? null;
 }

@@ -121,8 +121,8 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 ### 6 条规则，分别是
 
-1. Type-C 的 CC1、CC2 各自要有独立的 5.1kΩ 下拉（±15%，两个共用或短接都会报）
-2. I2C 的 SDA、SCL 要有上拉
+1. Type-C 的 CC1、CC2 各自要有独立的 5.1kΩ 下拉（±15%，两个共用或短接都会报；电阻跨接 CC1/CC2 或另一端悬空为错误，串联/ESD 等非下拉拓扑降级为提示，不误报）
+2. I2C 的 SDA、SCL 要有上拉（只有另一端接到电源网络的电阻才算有效上拉；串联/终端电阻或另一端悬空的电阻不被当作上拉）
 3. UART 的 TX-TX 同向交叉
 4. 单端/孤立网络，以及阻容缺参数值
 5. IC 电源引脚最近的去耦电容距离超过 8mm
@@ -134,8 +134,8 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 | 动作 | 说明 |
 | --- | --- |
-| 先备份 | 每次 `--apply` 前，把 `.eprj3` 所在的目录复制到 `data/backups/`（只保留最近 20 份），并导出改前 PNG |
-| 备份有边界 | 若工程直接放在盘符根目录、用户主目录、桌面或文档等公共目录，直接拒绝并提示“请把工程放在独立文件夹内”；目录内有多个 `.eprj3`、超过 2000 个文件或 500MB 时拒绝自动备份，需加 `--force-backup` 手动确认（公共目录仍拒绝）；复制时排除 `.git`、`node_modules`、`data`、`tmp`、`dist` |
+| 先备份 | 每次 `--apply` 前，把 `.eprj3` 所在的目录复制到 `data/backups/`（快照目录内写入 `.jlc-eda-guard-snapshot` 标记，按工程名分组各自只保留最近 20 份），并导出改前 PNG |
+| 备份有边界 | 若工程直接放在盘符根目录、用户主目录、桌面或文档等公共目录，直接拒绝并提示“请把工程放在独立文件夹内”；目录内有多个 `.eprj3`、超过 2000 个文件或 500MB 时拒绝自动备份，需加 `--force-backup` 手动确认（公共目录仍拒绝）；复制时排除 `.git`、`node_modules`、`data`、`tmp`、`dist`；清理快照只删除带标记的目录，不碰用户自己的其他目录 |
 | 不碰样本 | `_test/` 里的原始样本只读，故障注入和修复都只在副本上做 |
 | PCB 不一致时不硬同步 | 修复前如果 PCB DRC 有 `Netlist Error` / `Import Changes`，就不自动同步，只在报告里提醒你手动更新 |
 | 不碰你的会话 | 只关闭工具自己 `open` 出来的会话，`origin:user` 的一律拒绝 |
@@ -144,7 +144,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 ## 跑出来的结果
 
-单元测试 73 个，全过（约 0.7 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
+单元测试 83 个，全过（约 0.75 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
 
 | 工程 | 器件 | 网络 | 图页 | 错误 | 警告 | 可执行 ECO | 预计省换料费 | 耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -184,6 +184,8 @@ AI 部分目前只用本地 mock 做过端到端测试（33.7 秒），还没接
 
 `apply_eco` 的写入门禁默认关闭：除客户端传 `confirm: true` 外，服务端还必须以 `JLC_EDA_ALLOW_APPLY=1` 启动（或给 `npm run mcp` 加 `--allow-apply`），否则一律返回“已禁用写入，只能调用 plan_eco 预览”，不生成备份也不改工程。`plan_eco` 与 `inspect_project` 等只读工具不受限制。
 
+宽范围备份（多 `.eprj3` / 超大目录）在 MCP 中不能由客户端参数自报，只能由服务端启动时设置 `JLC_EDA_ALLOW_WIDE_BACKUP=1`（或 `--allow-wide-backup`）开启；公共目录仍永久拒绝。
+
 ### 作为技能接入
 
 根目录的 `SKILL.md` 可以直接给支持技能的宿主使用，里面写了触发词、命令、输出目录和限制。
@@ -207,7 +209,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "帮我体�
 
 - 备份发生在任何写入之前：把工程所在目录复制到 `data/backups/<工程名>-<时间戳>/`，改前截图保存在 `data/tmp/eco/<工程名>/before.png`。
 - 仅备份 `dirname(projectPath)`（工程自己的独立文件夹），排除 `.git`、`node_modules`、`data`、`tmp`、`dist` 等目录；公共目录（盘符根、主目录、桌面、文档等）会被拒绝；多 `.eprj3` / >2000 文件 / >500MB 需 `--force-backup`。
-- 每次备份后自动清理，只保留 `data/backups/` 下最近 20 份快照。
+- 每次备份后自动清理：只删除带 `.jlc-eda-guard-snapshot` 标记的本工具快照，并按工程名分组各自保留最近 20 份；`data/backups/` 下用户自己的目录不会被动到。
 - 手动恢复：报告「备份、同步与回滚」会给出覆盖命令，例如：
 
 ```powershell
@@ -238,7 +240,7 @@ docs/             benchmark.md compat.md phase0-baseline.md demo-script.md scree
 examples/         type-c-555-breathing-light/ 硬件设计示例（方案/BOM/网表/框图/绘图脚本）
 tools/eprj_doctor/  单文件 Python 版 .eprj3 体检/ECO/BOM 工具 + 使用说明
 _test/            本地样本工程（不入库，见 _test/README.md）
-SKILL.md  README.md  .env.example  package.json  tsconfig.json
+SKILL.md  README.md  LICENSE(MIT)  .env.example  package.json  tsconfig.json
 ```
 
 ## 开发
@@ -260,4 +262,4 @@ npm run benchmark          # 批量测试，生成 docs/benchmark.md（需准备
 - 读写工程必须本机装了嘉立创 EDA 专业版；不过纯规则、BOM 和单元测试不依赖 EDA。`LCEDA_CLI` 若显式设置但路径无效会直接报错，不会静默回退。
 - 多图页工程：`getPngFile` 返回 ZIP 时只支持标准 ZIP（store/deflate），**不支持 ZIP64 与加密包**；解压有 50MB 上限（防 ZIP 炸弹），越界/超限/声明大小不符会报错而不是静默截断。自动解出所有图页，封面取第一页；PDF、Gerber 等制造数据导出还没做。
 - 真实 AI 模型兼容性还没实测，目前只有本地 mock；`--interactive` 的 Tool Calling 需要手动运行。`AI_API_KEY` 等只从进程环境变量和本地 `.env` 读取，`.env` 已被 `.gitignore` 忽略。
-- MCP 写入门禁默认关闭；`apply_eco` 需要服务端 `JLC_EDA_ALLOW_APPLY=1`（或 `--allow-apply`）加客户端 `confirm: true` 双闸门。
+- MCP 写入门禁默认关闭；`apply_eco` 需要服务端 `JLC_EDA_ALLOW_APPLY=1`（或 `--allow-apply`）加客户端 `confirm: true` 双闸门。宽范围备份（多 `.eprj3` / 超预算目录）在 MCP 中只能由服务端 `JLC_EDA_ALLOW_WIDE_BACKUP=1`（或 `--allow-wide-backup`）开启，客户端无法自报。

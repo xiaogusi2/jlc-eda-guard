@@ -5,6 +5,7 @@ import { reportToMarkdown, type ReportData } from "../src/report/markdown.js";
 import { verdictLabel, verdictPlain } from "../src/report/labels.js";
 import { verdict } from "../src/rules/index.js";
 import { buildProjectIR, type RawExtraction } from "../src/eprj3/ir-extractor.js";
+import { renderHtmlReport } from "../src/report/html.js";
 
 function reportWith(verdictValue: ReportData["summary"]["verdict"]): ReportData {
   return {
@@ -73,4 +74,24 @@ test("官方原理图 DRC：跨页重复结果只保留一条，并按 primitive
   assert.equal(issue.rule, "MISSFOOTPRINT");
   assert.equal(issue.page, "SIM电源仿真");
   assert.equal(issue.pageUuid, "page-sim");
+});
+
+test("HTML 报告：渲染 plan.notes 与“建议值（未自动写入）”，不丢建议", () => {
+  const html = renderHtmlReport({
+    before: reportWith("warn"),
+    plan: {
+      schemaVersion: 1,
+      projectPath: "C:/memory/unit-report.eprj3",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      patches: [],
+      summary: { total: 0, byKind: {} },
+      notes: ["找不到局部电源网络，I2C 上拉补丁未生成 <未自动修改>"],
+      suggestions: [{ designator: "R1", value: "4.7k", reason: "I2C 上拉常用值" }],
+    },
+    generatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  assert.match(html, /找不到局部电源网络/);
+  assert.match(html, /&lt;未自动修改&gt;/);
+  assert.match(html, /建议值（未自动写入）/);
+  assert.match(html, /R1<\/code> 建议值 <b>4\.7k<\/b>/);
 });

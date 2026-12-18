@@ -43,7 +43,7 @@ function aiResponse(content: string): Response {
   });
 }
 
-test("buildProjectBrief：网络/引脚截断写入 meta.truncated 与 omittedCount", () => {
+test("buildProjectBrief：网络/引脚截断写入 meta.truncated 与 omittedNetPinCount", () => {
   const wires = Array.from({ length: 81 }, (_, i) => `N${i}`);
   const nets = [
     { name: "BIG", connections: Array.from({ length: 35 }, (_, i) => ({ ref: `U${i}.1`, designator: `U${i}`, pinNumber: "1", pinName: "P" })) },
@@ -51,19 +51,19 @@ test("buildProjectBrief：网络/引脚截断写入 meta.truncated 与 omittedCo
   ];
   const ir = makeIR({ nets });
   const brief = JSON.parse(buildProjectBrief(ir, runRules(ir), auditBom(ir))) as {
-    meta: { truncated: boolean; omittedNets: number; omittedPins: number; omittedCount: number };
+    meta: { truncated: boolean; omittedNets: number; omittedPins: number; omittedNetPinCount: number };
   };
   assert.equal(brief.meta.truncated, true);
   assert.equal(brief.meta.omittedNets, 82 - 80);
   assert.equal(brief.meta.omittedPins, 5);
-  assert.equal(brief.meta.omittedCount, 7);
+  assert.equal(brief.meta.omittedNetPinCount, 7);
 
   const small = makeIR({ nets: [{ name: "SDA", connections: [{ ref: "U1.1", designator: "U1", pinNumber: "1", pinName: "SDA" }] }] });
   const smallBrief = JSON.parse(buildProjectBrief(small, runRules(small), auditBom(small))) as {
-    meta: { truncated: boolean; omittedCount: number };
+    meta: { truncated: boolean; omittedNetPinCount: number };
   };
   assert.equal(smallBrief.meta.truncated, false);
-  assert.equal(smallBrief.meta.omittedCount, 0);
+  assert.equal(smallBrief.meta.omittedNetPinCount, 0);
 });
 
 test("semanticReview：过滤未知位号、非法位号降级为文本、保留合法风险", async () => {
@@ -112,7 +112,7 @@ test("semanticReview：简报超过 60,000 字符时截断并标记 prompt / 结
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.truncated, true);
-  assert.equal(result.omittedCount, brief.length - 60_000);
+  assert.equal(result.omittedChars, brief.length - 60_000);
   assert.ok(result.notes?.some((n) => /已截断.*省略/.test(n)));
   assert.match(sentBody, /简报已截断/);
 });

@@ -29,7 +29,7 @@ test("apply_eco：未开启写入时无论参数如何都拒绝，不生成备�
   const project = join(dir, "proj.eprj3");
   writeFileSync(project, '{"original":true}', "utf8");
   await assert.rejects(
-    () => callTool("apply_eco", { project, confirm: true, forceBackup: true, autoValues: true, includeCircuitRepair: true }),
+    () => callTool("apply_eco", { project, confirm: true, autoValues: true, includeCircuitRepair: true }),
     /已禁用写入，只能调用 plan_eco 预览/,
   );
   assert.equal(readFileSync(project, "utf8"), '{"original":true}');
@@ -67,6 +67,7 @@ test("MCP 元数据：版本来自 package.json，工具清单包含 6 个工具
   const apply = TOOLS.find((tool) => tool.name === "apply_eco");
   assert.ok(apply);
   assert.match(JSON.stringify(apply), /JLC_EDA_ALLOW_APPLY/);
-  assert.match(JSON.stringify(apply), /forceBackup/);
+  assert.match(JSON.stringify(apply), /JLC_EDA_ALLOW_WIDE_BACKUP/);
+  assert.doesNotMatch(JSON.stringify(apply), /forceBackup/);
   assert.match(JSON.stringify(apply), /confirm/);
 });
