@@ -17,6 +17,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { callCli, invokeEditor, resolveCliPath, runCli, type DoctorResult, type OpenResult } from "./cli.js";
+import { loadDotEnv } from "../agent/dotenv.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
@@ -111,6 +112,7 @@ function parseArgs(argv: readonly string[]): { project: string; keepSession: boo
 }
 
 async function main(): Promise<void> {
+  loadDotEnv();
   const { project, keepSession } = parseArgs(process.argv.slice(2));
   const cliPath = resolveCliPath();
   const projectArg = project.replaceAll("\\", "/");

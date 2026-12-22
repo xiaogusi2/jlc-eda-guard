@@ -4,6 +4,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { loadDotEnv } from "../agent/dotenv.js";
 import { LcedaClient } from "../eda-bridge/client.js";
 import { auditBom } from "../bom/audit.js";
 import { extractProjectIR } from "../eprj3/ir-extractor.js";
@@ -79,6 +80,8 @@ function printHelp(): void {
 }
 
 async function main(): Promise<void> {
+  const loadedKeys = loadDotEnv();
+  if (loadedKeys.length > 0) process.stderr.write(`[inspect] 已加载 .env（${loadedKeys.join(", ")}）\n`);
   const options = parseArgs(process.argv.slice(2));
   const projectPath = resolve(options.project);
 

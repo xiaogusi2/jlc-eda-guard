@@ -13,7 +13,7 @@ description: 嘉立创 EDA 专业版（EasyEDA Pro / lceda-pro）.eprj3 工程�
 
 ## 前置条件
 
-- Node.js >= 20，仓库内 `npm install`（仅 devDependencies：tsx、typescript）。
+- Node.js >= 20，仓库内 `npm install`（运行时依赖 `tsx`，开发依赖 `typescript` 与 `@types/node`）。
 - 本机已安装嘉立创 EDA 专业版（v4.1.70+），CLI 默认 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`；可用环境变量 `LCEDA_CLI` 覆盖。
 - 工程为本地 `.eprj3` 路径；在线工程标识/URL 暂不支持（需先下载到本地）。
 
@@ -24,7 +24,7 @@ description: 嘉立创 EDA 专业版（EasyEDA Pro / lceda-pro）.eprj3 工程�
 npm run probe
 
 # 工程体检（JSON + Markdown；确定性 6 条规则 + BOM + 官方 DRC）
-npm run inspect -- --project "<工程.eprj3>" [--json] [--md] [--out-dir dir] [--no-cache]
+npm run inspect -- --project "<工程.eprj3>" [--json out.json] [--md out.md] [--out-dir dir] [--no-cache]
 
 # ECO 预览与执行
 npm run eco -- --project "<工程.eprj3>" --dry-run
@@ -89,7 +89,7 @@ MCP 客户端配置示例（把 cwd 指向本仓库根目录即可）：
 | `run_rules` | 只跑确定性排雷规则 | `{ "project": "..." }` |
 | `audit_bom` | BOM 审计 + 基础库平替 + 换料费估算 | `{ "project": "..." }` |
 | `plan_eco` | 只读生成 ECO 修改变更清单（dry-run） | `{ "project": "...", "includeCircuitRepair": true }` |
-| `apply_eco` | 备份/截图/执行补丁/复检/对比/HTML | `{ "project": "...", "confirm": true }`（必须显式 confirm） |
+| `apply_eco` | 备份/截图/执行补丁/复检/对比/HTML | `{ "project": "...", "confirm": true }`（需服务端 `JLC_EDA_ALLOW_APPLY=1` 或 `--allow-apply` 开启写入，且客户端显式 `confirm: true`；否则返回“已禁用写入，只能调用 plan_eco 预览”） |
 | `explain_project` | 确定性排障：根因/影响/建议/可自动修复性 | `{ "project": "...", "question": "为什么过不了？" }` |
 
 ## 输入 JSON（ECO 修改清单，`plan.json`）
@@ -102,8 +102,8 @@ MCP 客户端配置示例（把 cwd 指向本仓库根目录即可）：
   "patches": [
     { "id": "p1", "kind": "set-value", "target": "R22", "title": "...", "detail": "...", "fixExpectation": "...", "params": { "designator": "R22", "Value": "4.7k", "Name": "4.7k" } },
     { "id": "p2", "kind": "set-lcsc", "target": "R21", "params": { "designator": "R21", "Supplier Part": "C25905", "LCSC Part Name": "0402 5.1kΩ ±1% 厚膜电阻", "JLCPCB Part Class": "Basic Part" } },
-    { "id": "p3", "kind": "add-cc-pulldown", "target": "J1.CC2", "params": { "connector": "J1", "pinName": "CC2", "value": "5.1k", "flagType": "Ground", "powerNet": "GND", "net": "CC2", "deviceName": "0402", "lcsc": "C25905", "lcscName": "...", "anchorX": -40, "anchorY": -30 } },
-    { "id": "p4", "kind": "add-i2c-pullup", "target": "I2C_SDA", "params": { "connector": "J1", "pinName": "SBU1", "value": "4.7k", "flagType": "Power", "powerNet": "VCC", "net": "I2C_SDA", "deviceName": "0402", "lcsc": "C25900", "lcscName": "...", "anchorX": -40, "anchorY": -30 } }
+    { "id": "p3", "kind": "add-cc-pulldown", "target": "J1.CC2", "params": { "designator": "R23", "connector": "J1", "pinName": "CC2", "value": "5.1k", "flagType": "Ground", "powerNet": "GND", "net": "CC2", "deviceName": "0402", "lcsc": "C25905", "lcscName": "...", "anchorX": -40, "anchorY": -30 } },
+    { "id": "p4", "kind": "add-i2c-pullup", "target": "I2C_SDA", "params": { "designator": "R24", "connector": "J1", "pinName": "SBU1", "value": "4.7k", "flagType": "Power", "powerNet": "VCC", "net": "I2C_SDA", "deviceName": "0402", "lcsc": "C25900", "lcscName": "...", "anchorX": -40, "anchorY": -30 } }
   ],
   "summary": { "total": 4, "byKind": { "set-value": 1, "set-lcsc": 1, "add-cc-pulldown": 1, "add-i2c-pullup": 1 } }
 }

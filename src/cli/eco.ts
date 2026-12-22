@@ -6,6 +6,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { loadDotEnv } from "../agent/dotenv.js";
 import { LcedaClient } from "../eda-bridge/client.js";
 import { auditBom } from "../bom/audit.js";
 import { applyEcoPlan } from "../eco/apply.js";
@@ -103,6 +104,8 @@ async function inspect(client: LcedaClient, projectPath: string, noCache: boolea
 }
 
 async function main(): Promise<void> {
+  const loadedKeys = loadDotEnv();
+  if (loadedKeys.length > 0) log(`[eco] 已加载 .env（${loadedKeys.join(", ")}）`);
   const options = parseArgs(process.argv.slice(2));
   const projectPath = resolve(options.project);
   const client = new LcedaClient({ workDir: join(process.cwd(), "data", "tmp") });

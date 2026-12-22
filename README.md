@@ -7,8 +7,6 @@
 ## 仓库里有什么
 
 - `src/`、`scripts/`、`tests/`、`docs/`：工具本体，TypeScript 写的。
-- `examples/type-c-555-breathing-light/`：一份完整的硬件设计示例，包含方案、BOM、网表、框图和绘图脚本。
-- `tools/eprj_doctor/`：早先写的 Python 单文件版，功能类似，零第三方依赖，可以单独用。
 - `_test/` 里的示例工程，以及 `data/tmp/`、`data/backups/` 这些运行产物，都没有放进仓库。`npm test` 不需要它们；想自己准备一份样本，看 [`_test/README.md`](_test/README.md)。
 
 ## 快速上手
@@ -34,7 +32,7 @@
 $env:LCEDA_CLI = "C:\Program Files\JLCEDA Pro\lceda-pro.exe"
 ```
 
-这样设置只在当前窗口有效，关掉就没了；想一直生效，可以把它加进系统环境变量。`.env` 文件只有 `copilot`、`mcp`、`ai:matrix` 会读取，`probe`、`inspect`、`eco` 只认环境变量 `LCEDA_CLI`。
+这样设置只在当前窗口有效，关掉就没了；想一直生效，可以把它加进系统环境变量，或者写进仓库根目录的 `.env` 文件（`probe`、`inspect`、`eco`、`copilot`、`mcp` 等命令启动时都会读取 `.env`，且不会覆盖你已经在终端里设置的环境变量）。
 
 ### 1. 下载、装依赖、跑测试
 
@@ -144,19 +142,24 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 单元测试 83 个，全过（约 0.75 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
 
-| 工程 | 器件 | 网络 | 图页 | 错误 | 警告 | 可执行 ECO | 预计省换料费 | 耗时 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| STM32H743IIT6开发板 | 243 | 262 | 32 | 6 | 5 | 94 | ¥30.00 | 104.4 s |
-| stm32h563_controller | 382 | 380 | 14 | 5 | 32 | 190 | ¥36.00 | 39.9 s |
-| GD32E230_copy+(1)_copy_copy | 65 | 70 | 2 | 9 | 18 | 1 | ¥3.00 | 19.5 s |
-| stm32fc6r8_copy | 58 | 70 | 1 | 1 | 6 | 24 | ¥15.00 | 17.7 s |
-| 多路直流稳压电源板-V1.0.0-20261122_copy_copy | 35 | 15 | 1 | 0 | 2 | 2 | ¥3.00 | 16.2 s |
-| 立创·梁山派开发板 | 85 | 133 | 2 | 18 | 8 | 46 | ¥27.00 | 22.8 s |
-| 项目神器ESP32+STM32+继电器 | 99 | 127 | 1 | 0 | 9 | 0 | ¥15.00 | 21.7 s |
-| demo/示例工程_快速入门 | 33 | 16 | 1 | 1 | 8 | 0 | ¥0.00 | 17.8 s |
-| demo-faulty/示例工程_故障样本 | 32 | 16 | 1 | 5 | 11 | 1 | ¥0.00 | 18.5 s |
+| 工程 | 器件数 | 网络数 | 图页 | PCB 器件 | 错误 | 警告 | 提示 | 可执行 ECO | 预计省换料费 | 耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GD32E230_copy+(1)_copy_copy | 65 | 70 | 2 | 57 | 9 | 18 | 0 | 1 | ¥3.00 | 19.8 s |
+| STM32H743IIT6开发板 | 243 | 262 | 32 | 48 | 0 | 5 | 2 | 91 | ¥30.00 | 75.7 s |
+| demo-faulty/示例工程_故障样本 | 32 | 16 | 1 | 33 | 5 | 11 | 0 | 0 | ¥0.00 | 18.0 s |
+| demo/示例工程_快速入门 | 33 | 16 | 1 | 33 | 1 | 8 | 0 | 0 | ¥0.00 | 18.6 s |
+| stm32fc6r8_copy | 58 | 70 | 1 | 58 | 1 | 6 | 0 | 24 | ¥15.00 | 18.9 s |
+| stm32h563_controller | 382 | 380 | 14 | 382 | 5 | 32 | 0 | 176 | ¥36.00 | 40.4 s |
+| 多路直流稳压电源板-V1.0.0-20261122_copy_copy | 35 | 15 | 1 | 35 | 0 | 2 | 0 | 2 | ¥3.00 | 17.4 s |
+| 立创·梁山派开发板 | 85 | 133 | 2 | 85 | 18 | 8 | 0 | 46 | ¥27.00 | 23.2 s |
+| 项目神器ESP32+STM32+继电器 | 99 | 127 | 1 | 99 | 0 | 9 | 0 | 0 | ¥15.00 | 22.3 s |
+| **合计** | 1032 | 1089 | - | 830 | 39 | 99 | 2 | 340 | ¥129.00 | 254.2 s |
 
-9 个工程一共 45 个错误、99 个警告、358 条可执行 ECO，预计省换料费合计 ¥129.00。结论只有三种：`pass`（✅ 通过）、`warn`（⚠️ 有警告，建议核对）、`fail`（❌ 不通过）。
+结论只有三种：`pass`（✅ 通过）、`warn`（⚠️ 有警告，建议核对）、`fail`（❌ 不通过）。
+
+![report.html 效果预览](docs/screenshots/report-preview.png)
+
+上图是 `stm32h563_controller` 真实开源工程 `report.html` 的顶部（纯本地确定性报告，未使用 AI）。
 
 这里要说明一下：表里的“错误/警告”是**工具规则和官方 DRC 的检查结果**，不是给开源板打“质量差”的标签，更不等于板子不能工作。开源也不等于零缺陷——公开的是设计文件，不代表设计文件里没有遗留的 DRC、没同步的网表或没清掉的警告。按这次跑出来的结果，梁山派那 18 个“错误”里是 2 个 I2C 上拉启发式检查（可能由屏模块侧提供上拉）、1 个原理图/PCB 网表不一致、15 个官方 DRC 间距检查，都是需要人工核对的项，不是“开源板有问题”的定论。
 
@@ -235,8 +238,7 @@ scripts/          benchmark.ts build-protocol-fixture.ts ai-matrix.ts mock-ai-se
 tests/            helpers.ts ir-postcompute.test.ts rules.test.ts bom.test.ts constraints.test.ts
 data/             jlc-basic-parts.json(基础库字典) ai-models.example.json
 docs/             benchmark.md compat.md phase0-baseline.md demo-script.md
-examples/         type-c-555-breathing-light/ 硬件设计示例（方案/BOM/网表/框图/绘图脚本）
-tools/eprj_doctor/  单文件 Python 版 .eprj3 体检/ECO/BOM 工具 + 使用说明
+docs/screenshots/ report.html 效果预览图
 _test/            本地样本工程（不入库，见 _test/README.md）
 SKILL.md  README.md  LICENSE(MIT)  .env.example  package.json  tsconfig.json
 ```
