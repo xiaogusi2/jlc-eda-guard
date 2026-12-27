@@ -17,6 +17,9 @@ interface Candidate {
   status: "pullup" | "grounded" | "other" | "unknown";
 }
 
+const SCREEN_BUS_PATTERN = /(^|[_\-.])(LCD|OLED|TFT|DISP|DISPLAY|SPI)(?=$|[_\-.\d])/i;
+const SCREEN_HINT = "疑似屏幕/外接模块接口，请确认是 SPI 还是由模块侧上拉";
+
 export const i2cPullUpRule: Rule = {
   id: "I2C_PULLUP",
   name: "I2C 上拉",
@@ -38,15 +41,16 @@ export const i2cPullUpRule: Rule = {
       ];
       const designatorsOnNet = [...new Set(net.connections.map((p) => p.designator))];
 
+      const screenBus = SCREEN_BUS_PATTERN.test(net.name);
       if (resistorDesignators.length === 0) {
         findings.push(
           finding(
             "I2C_PULLUP",
-            "error",
+            screenBus ? "warn" : "error",
             `${role} 网络无上拉`,
-            `网络 ${net.name} 上没有任何电阻，I2C 总线缺少上拉`,
+            `网络 ${net.name} 上没有任何电阻，I2C 总线缺少上拉${screenBus ? `；${SCREEN_HINT}` : ""}`,
             { nets: [net.name], designators: designatorsOnNet, pins: [] },
-            { role, signal: role, net: net.name, candidates: [] },
+            { role, signal: role, net: net.name, candidates: [], ...(screenBus ? { screenBus: true } : {}) },
             "I2C_MISSING_PULLUP",
           ),
         );
@@ -118,11 +122,11 @@ export const i2cPullUpRule: Rule = {
           findings.push(
             finding(
               "I2C_PULLUP",
-              "error",
+              screenBus ? "warn" : "error",
               `${role} 网络无有效上拉`,
-              `网络 ${net.name} 只有串联/其他网络连接的电阻（${candidates.map((c) => `${c.resistor}→${c.otherNet ?? "未知"}`).join("、")}），未发现接到电源的上拉`,
+              `网络 ${net.name} 只有串联/其他网络连接的电阻（${candidates.map((c) => `${c.resistor}→${c.otherNet ?? "未知"}`).join("、")}），未发现接到电源的上拉${screenBus ? `；${SCREEN_HINT}` : ""}`,
               { nets: [net.name], designators: resistorDesignators, pins: [] },
-              { role, signal: role, net: net.name, candidates },
+              { role, signal: role, net: net.name, candidates, ...(screenBus ? { screenBus: true } : {}) },
               "I2C_MISSING_PULLUP",
             ),
           );
@@ -142,11 +146,11 @@ export const i2cPullUpRule: Rule = {
           findings.push(
             finding(
               "I2C_PULLUP",
-              "error",
+              screenBus ? "warn" : "error",
               `${role} 网络无有效上拉`,
-              `网络 ${net.name} 上的 ${resistorDesignators.join("/")} 均未接到电源`,
+              `网络 ${net.name} 上的 ${resistorDesignators.join("/")} 均未接到电源${screenBus ? `；${SCREEN_HINT}` : ""}`,
               { nets: [net.name], designators: resistorDesignators, pins: [] },
-              { role, signal: role, net: net.name, candidates },
+              { role, signal: role, net: net.name, candidates, ...(screenBus ? { screenBus: true } : {}) },
               "I2C_MISSING_PULLUP",
             ),
           );

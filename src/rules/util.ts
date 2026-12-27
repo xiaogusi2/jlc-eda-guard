@@ -3,8 +3,18 @@ import type { ComponentIR, NetIR, ProjectIR } from "../eprj3/types.js";
 
 const GROUND_PATTERN = /(^|[_\-])(A|D|P|S)?GND(\d+)?(_|$)/i;
 const GROUND_EXACT = /^(AGND|DGND|PGND|GNDA|GNDD|VSS|VSSA|0V|EARTH|CHASSIS)$/i;
-const POWER_PATTERN = /(^|[_\-+.])(VCC|VDD|VBUS|VBAT|VIN|VOUT|3V3|5V|12V|AVDD|DVDD|VREF|VSYS|V\+)(\d+)?/i;
-const POWER_EXACT = /^(VCC|VDD|VBUS|VBAT|VIN|VOUT|V\+|3V3|5V|12V|AVDD|DVDD)$/i;
+const VOLTAGE_CORE = "\\+?(?:\\d+(?:\\.\\d+)?V|\\d+V\\d+)";
+const SUPPLY_TOKEN = "(?:VCC|VDD|VDDA|VDDB|AVCC|DVCC|AVDD|DVDD|VBUS|VBAT|VIN|VOUT|VREF|VSYS|V\\+)";
+const RAIL_QUALIFIER = "(?:A|D|P|S|IO|CORE|MAIN|SYS|STBY|AUX|BAT|USB|PLL|ADC|ANA|DIG|REF|IN|OUT|EXT|INT|PWR|RTC|AON|DDR|CPU|PHY|PERIPH)";
+const POWER_PATTERN = new RegExp(
+  "^(?:" +
+    `${VOLTAGE_CORE}(?:[_-]?${RAIL_QUALIFIER}\\d*)?` +
+    `|${SUPPLY_TOKEN}\\d*(?:[_-]?${VOLTAGE_CORE})?(?:[_-]?${RAIL_QUALIFIER}\\d*)?` +
+    `|[A-Za-z0-9]+[_-]${SUPPLY_TOKEN}\\d*(?:[_-]?${VOLTAGE_CORE})?(?:[_-]?${RAIL_QUALIFIER}\\d*)?` +
+    `|[A-Za-z0-9]+[_-]${VOLTAGE_CORE}(?:[_-]?${RAIL_QUALIFIER}\\d*)?` +
+  ")$",
+  "i",
+);
 
 export function isGroundNet(name: string): boolean {
   const trimmed = name.trim();
@@ -17,7 +27,6 @@ export function isPowerNet(name: string): boolean {
   const trimmed = name.trim();
   if (!trimmed) return false;
   if (isGroundNet(trimmed)) return false;
-  if (POWER_EXACT.test(trimmed)) return true;
   return POWER_PATTERN.test(trimmed);
 }
 

@@ -106,6 +106,8 @@ export function buildEcoPlan(
     }
     for (const finding of run.findings) {
       if (finding.severity !== "error") continue;
+      if (finding.code === "CC_PD_IC_INTEGRATED") continue; // PD 芯片集成 Rd：仅提示，不自动补下拉
+      if (finding.evidence["screenBus"] === true) continue; // 屏幕/外接模块总线：不盲目补上拉
       if (finding.ruleId === "CC_PULLDOWN" && (finding.code === undefined || finding.code === "CC_MISSING_PULLDOWN" || finding.code === "CC_PIN_UNCONNECTED")) {
         const connector = finding.refs.designators[0];
         const channel = String(finding.evidence.channel ?? "");

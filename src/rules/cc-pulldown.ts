@@ -15,6 +15,15 @@ import { componentNets, componentOf, isGroundNet, parseResistance } from "./util
 
 const TARGET_OHM = 5_100;
 const TOLERANCE = 0.15; // 5.1k ±15% 覆盖 4.7k / 5.1k / 5.6k 的常见选型
+// 常见内置 Rd 下拉 / PD 协议芯片（按 value / name / device 匹配）
+const PD_IC_PATTERN = /(?:^|[^A-Z0-9])(?:CH224(?:[KDQ][A-Z0-9]*)?|FUSB302[A-Z0-9]*|STUSB4500[A-Z0-9]*|IP2721[A-Z0-9]*|LDR6023[A-Z0-9]*|TUSB320[A-Z0-9]*|HUSB238[A-Z0-9]*|SW2303[A-Z0-9]*|TPS6598[A-Z0-9]*|TPS25750[A-Z0-9]*|CYPD[A-Z0-9]*)(?:$|[^A-Z0-9])/i;
+
+function isPdIc(ir: Parameters<Rule["run"]>[0], designator: string): boolean {
+  const component = componentOf(ir, designator);
+  if (!component) return false;
+  const text = [component.value, component.name, component.device].filter(Boolean).join(" ");
+  return PD_IC_PATTERN.test(text);
+}
 
 interface Candidate {
   resistor: string;
@@ -44,6 +53,8 @@ export const ccPullDownRule: Rule = {
     }
 
     for (const [connector, cc] of ccOwners) {
+      // PD 芯片自身也带 CC1/CC2 引脚；它不是 Type-C 连接器，不应对其套用外置 5.1kΩ 下拉规则
+      if (isPdIc(ir, connector)) continue;
       const cc1Net = cc.cc1;
       const cc2Net = cc.cc2;
       const shorted = Boolean(cc1Net && cc2Net && cc1Net === cc2Net);
@@ -168,17 +179,38 @@ export const ccPullDownRule: Rule = {
 
         if (validCandidates.length === 0) {
           if (resistorDesignators.length === 0) {
-            findings.push(
-              finding(
-                "CC_PULLDOWN",
-                "error",
-                `${connector} ${channel} 缺下拉电阻`,
-                `网络 ${netName} 上没有电阻，${channel} 缺少 5.1kΩ 下拉到地`,
-                { designators: [connector], nets: [netName], pins: [] },
-                { connector, channel, net: netName, candidates: [] },
-                "CC_MISSING_PULLDOWN",
+            const pdIcs = [
+              ...new Set(
+                (net?.connections ?? [])
+                  .map((p) => p.designator)
+                  .filter((designator) => designator !== connector && isPdIc(ir, designator)),
               ),
-            );
+            ];
+            if (pdIcs.length > 0) {
+              findings.push(
+                finding(
+                  "CC_PULLDOWN",
+                  "info",
+                  `${connector} ${channel} 可能由 PD 芯片集成 Rd 下拉`,
+                  `网络 ${netName} 直接连接 ${pdIcs.join("/")}，可能由 PD 芯片内部集成 Rd 下拉，请对照手册确认`,
+                  { designators: [connector, ...pdIcs], nets: [netName], pins: [] },
+                  { connector, channel, net: netName, candidates: [], pdIcs },
+                  "CC_PD_IC_INTEGRATED",
+                ),
+              );
+            } else {
+              findings.push(
+                finding(
+                  "CC_PULLDOWN",
+                  "error",
+                  `${connector} ${channel} 缺下拉电阻`,
+                  `网络 ${netName} 上没有电阻，${channel} 缺少 5.1kΩ 下拉到地`,
+                  { designators: [connector], nets: [netName], pins: [] },
+                  { connector, channel, net: netName, candidates: [] },
+                  "CC_MISSING_PULLDOWN",
+                ),
+              );
+            }
           } else if (candidates.some((c) => c.status === "dangling")) {
             findings.push(
               finding(

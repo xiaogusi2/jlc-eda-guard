@@ -25,6 +25,12 @@ test("规则工具：阻值解析、网络分类、I2C/UART 名称归一化", ()
   assert.equal(isGroundNet("VCC"), false);
   assert.equal(isPowerNet("VCC"), true);
   assert.equal(isPowerNet("3V3"), true);
+  for (const rail of ["+3.3V", "3.3V", "+1.8V", "1.8V", "2.5V", "+2.5V", "3.0V", "1.2V", "24V", "+24V", "48V", "VDD_1V8", "VCC_3V3", "VCC_IN", "VBUS_OUT"]) {
+    assert.equal(isPowerNet(rail), true, `${rail} 应识别为电源网络`);
+  }
+  for (const signal of ["V1", "5V_FLAG_ERR", "3V3_EN_MON", "UART_TX"]) {
+    assert.equal(isPowerNet(signal), false, `${signal} 不应识别为电源网络`);
+  }
   assert.equal(isPowerNet("GND"), false); // 地不是电源，避免 I2C 上拉接到地也算“有效上拉”
   assert.equal(isPowerNet("I2C_SDA"), false);
 
@@ -508,4 +514,80 @@ test("规则 2 边界：串联/终端电阻不算上拉；仅 SDA 上拉而 SCL 
     ],
   });
   assert.deepEqual(i2cPullUpRule.run(crossDomain), []);
+});
+
+test("规则 1（CC 下拉）：CC 直连常见 PD/内置 Rd 芯片时降级 info 并带 CC_PD_IC_INTEGRATED", () => {
+  const chips = [
+    { name: "CH224K", device: "CH224K" },
+    { name: "FUSB302B", device: "FUSB302BMPX" },
+    { name: "TPS65987DDH", device: "TPS65987" },
+    { name: "CYPD3177", device: "CYPD3177-24LQXQ" },
+  ];
+  for (const chip of chips) {
+    const ir = makeIR({
+      components: [
+        makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+        makeComponent({ designator: "U1", kind: "ic", name: chip.name, value: chip.name, device: chip.device }),
+      ],
+      nets: [
+        makeNet("CC1", [pin("J1", "A5", "CC1"), pin("U1", "1", "CC1")]),
+        makeNet("CC2", [pin("J1", "B5", "CC2"), pin("U1", "2", "CC2")]),
+      ],
+    });
+    const findings = ccPullDownRule.run(ir);
+    const info = findings.filter((f) => f.code === "CC_PD_IC_INTEGRATED");
+    assert.equal(info.length, 2, `${chip.name} 应给出两路 CC 的 info`);
+    assert.ok(info.every((f) => f.severity === "info"));
+    assert.ok(info.every((f) => /可能由 PD 芯片内部集成 Rd 下拉，请对照手册确认/.test(f.message)));
+    assert.equal(findings.some((f) => f.code === "CC_MISSING_PULLDOWN" && f.severity === "error"), false);
+  }
+
+  // 非 PD 芯片仍然报 error
+  const nonPd = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "U1", kind: "ic", name: "STM32F103" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("U1", "1", "PA0")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("U1", "2", "PA1")]),
+    ],
+  });
+  const errs = ccPullDownRule.run(nonPd);
+  assert.equal(errs.filter((f) => f.code === "CC_MISSING_PULLDOWN" && f.severity === "error").length, 2);
+});
+
+test("规则 2（I2C 上拉）：屏幕/外接模块命名无上拉降级 warn，标准命名仍为 error", () => {
+  for (const netName of ["LCD_SCL", "OLED_SDA", "TFT_SCL", "DISP_SCL", "SPI_SCL", "MY_LCD_SDA"]) {
+    const ir = makeIR({
+      components: [makeComponent({ designator: "U1", kind: "ic", name: "MCU" })],
+      nets: [makeNet(netName, [pin("U1", "1", "SCL"), pin("U1", "2", "SDA")])],
+    });
+    const findings = i2cPullUpRule.run(ir);
+    assert.equal(findings.length, 1, `${netName} 应有一项提示`);
+    assert.equal(findings[0]?.severity, "warn", `${netName} 应降级为 warn`);
+    assert.equal(findings[0]?.code, "I2C_MISSING_PULLUP");
+    assert.ok(findings[0]?.message.includes("疑似屏幕/外接模块接口，请确认是 SPI 还是由模块侧上拉"));
+  }
+  for (const netName of ["I2C_SDA", "I2C1_SCL", "SCL", "SDA"]) {
+    const ir = makeIR({
+      components: [makeComponent({ designator: "U1", kind: "ic", name: "MCU" })],
+      nets: [makeNet(netName, [pin("U1", "1", "SCL"), pin("U1", "2", "SDA")])],
+    });
+    const findings = i2cPullUpRule.run(ir);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.severity, "error", `${netName} 仍应严格报 error`);
+  }
+  // 屏幕命名但已有有效上拉：不告警
+  const pulled = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "R1", kind: "resistor", value: "4.7k" }),
+    ],
+    nets: [
+      makeNet("LCD_SCL", [pin("U1", "1", "SCL"), pin("R1", "1", "1")]),
+      makeNet("VCC", [pin("R1", "2", "2")]),
+    ],
+  });
+  assert.equal(i2cPullUpRule.run(pulled).length, 0);
 });

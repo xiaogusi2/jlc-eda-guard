@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.0.0（2026-12-27）
+
+首个 1.0 正式版：修正真实开源板压测暴露的 3 类规则误报，重跑 9 工程 benchmark；不隐藏任何真实官方 DRC 报错。
+
+### 规则准确性
+
+- **电源网络识别补全**（`src/rules/util.ts`）：`+3.3V`、`3.3V`、`+1.8V`、`1.8V`、`2.5V`、`+2.5V`、`3.0V`、`1.2V`、`24V`、`+24V`、`48V`、`VDD_1V8`、`VCC_3V3`、`VCC_IN`、`VBUS_OUT` 等写法现在都能识别为电源；`V1`、`5V_FLAG_ERR`、`3V3_EN_MON` 等信号名不会被误判。修复了 STM32H743IIT6 等板上正常接到 `+3.3V` 的 I2C 上拉电阻被误报的问题，也让去耦/单端网络检查覆盖到此前漏检的电源网络（因此警告数上升，属于真实覆盖增加）。
+- **CC 内置 Rd / PD 芯片降级**（`src/rules/cc-pulldown.ts`）：CC1/CC2 网络直接连接常见内置下拉 / PD 协议芯片（CH224K/CH224D/CH224Q、FUSB302、STUSB4500、IP2721、LDR6023、TUSB320、HUSB238、SW2303、TPS6598*、TPS25750、CYPD*，按器件 value/name/device 匹配）时，`CC_MISSING_PULLDOWN` 从 error 降级为 info，新 code 为 `CC_PD_IC_INTEGRATED`，提示“可能由 PD 芯片内部集成 Rd 下拉，请对照手册确认”；PD 芯片自身的 CC 引脚不作为 Type-C 连接器参与检查。
+- **I2C 屏幕 / 外接模块总线降级**（`src/rules/i2c-pullup.ts`）：网络名含 LCD、OLED、TFT、DISP、DISPLAY、SPI 前缀 / 关键词且未检测到板载上拉时，降级为 warn 并提示“疑似屏幕/外接模块接口，请确认是 SPI 还是由模块侧上拉”；标准 `I2C_SDA`、`I2C1_SCL`、`SCL`、`SDA` 保持严格 error 检查与自动补全。
+- **ECO 自动修复收敛**（`src/eco/planner.ts`）：不会为 `CC_PD_IC_INTEGRATED` 提示项或标记 `screenBus=true` 的警告项自动生成 `add-cc-pulldown` / `add-i2c-pullup` 补丁。
+
+### 验证与基准
+
+- 离线单元测试 96 个，全部通过（新增电源正反例、PD 芯片、屏幕总线、planner 不自动补丁等用例）。
+- 9 工程批量基准（7 块真实开源板 + 官方示例/故障样本）：合计 1032 器件 / 1089 网络 / 830 PCB 器件、**33 错误 / 121 警告 / 2 提示 / 334 条可执行 ECO、预计省换料费 ¥129.00、总耗时 275.1 s**（`docs/benchmark.md`）。
+- 对比 v0.1.0 基准（39 错误 / 99 警告 / 340 ECO、254.2 s）：错误 -6、可执行 ECO -6；警告 +22 来自电源网络识别补全后真实暴露的去耦/单端检查项（其中项目神器 ESP32+STM32+继电器板的去耦距离警告从 8 个增至 28 个，未隐藏）。STM32H743 的 2 个 `+3.3V` 上拉误报 info 归零；stm32h563 的 2 个 CC 误报转为 info、2 个 I2C 误报消除（ECO 176→172）；梁山派 2 个屏幕 I2C 误报从 error 降为 warn（ECO 46→44），剩余 16 个错误全部为官方 DRC 原生报错。
+
+### 诚实边界
+
+- **官方 DRC 原生报警不隐藏**：如梁山派 16 个 `NATIVE_DRC` error、stm32h563 1 个 `NATIVE_DRC` error、项目神器 1 个原有 `NATIVE_DRC` 警告 + 28 个去耦距离警告等，报告如实输出，需结合原理图/PCB 人工复核。
+- **AI 真实密钥待配置**：当前仅完成本地 mock 端到端验证；真实多模型矩阵需填入 `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` 后运行 `npm run ai:matrix` 归档，详见 `docs/compat.md`。
+- 电源/CC/I2C 规则仍是启发式检查，不能替代官方 DRC 与人工设计复核。
+
 ## v0.1.1（2026-12-27）
 
 基础稳定性修复（commit `96da656`），不改变核心规则逻辑：

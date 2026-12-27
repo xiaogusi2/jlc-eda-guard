@@ -135,3 +135,35 @@ test("I2C 补丁：只从锚点器件自身引脚找电源，不跨器件扩散�
   assert.equal(plan.patches.some((p) => p.kind === "add-i2c-pullup"), false);
   assert.ok(plan.notes?.some((n) => /找不到局部电源网络/.test(n)));
 });
+
+test("planner：PD 芯片集成 Rd 的 info 与屏幕接口 warn 不生成自动补丁", () => {
+  const pd = makeIR({
+    components: [
+      makeComponent({ designator: "J1", kind: "connector", name: "TYPE-C" }),
+      makeComponent({ designator: "U1", kind: "ic", name: "CH224K", value: "CH224K" }),
+    ],
+    nets: [
+      makeNet("CC1", [pin("J1", "A5", "CC1"), pin("U1", "1", "CC1")]),
+      makeNet("CC2", [pin("J1", "B5", "CC2"), pin("U1", "2", "CC2")]),
+    ],
+  });
+  const pdRun = runRules(pd);
+  assert.ok(pdRun.findings.some((f) => f.code === "CC_PD_IC_INTEGRATED" && f.severity === "info"));
+  const pdPlan = buildEcoPlan(pd, auditBom(pd), pdRun, { projectPath: PROJECT });
+  assert.equal(pdPlan.patches.some((p) => p.kind === "add-cc-pulldown"), false);
+
+  const screen = makeIR({
+    components: [
+      makeComponent({ designator: "U1", kind: "ic", name: "MCU" }),
+      makeComponent({ designator: "U2", kind: "ic", name: "LCD" }),
+    ],
+    nets: [
+      makeNet("LCD_SCL", [pin("U1", "1", "SCL"), pin("U2", "1", "SCL")]),
+      makeNet("VCC", [pin("U1", "2", "VCC")]),
+    ],
+  });
+  const screenRun = runRules(screen);
+  assert.ok(screenRun.findings.some((f) => f.code === "I2C_MISSING_PULLUP" && f.severity === "warn"));
+  const screenPlan = buildEcoPlan(screen, auditBom(screen), screenRun, { projectPath: PROJECT });
+  assert.equal(screenPlan.patches.some((p) => p.kind === "add-i2c-pullup"), false);
+});

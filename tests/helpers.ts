@@ -37,6 +37,7 @@ export interface ComponentSpec {
   designator: string;
   name?: string;
   value?: string;
+  device?: string;
   footprint?: string;
   supplierPart?: string;
   lcscClass?: string;
@@ -55,7 +56,7 @@ export function makeComponent(spec: ComponentSpec): ComponentIR {
     manufacturerPart: "",
     manufacturer: "",
     lcscClass: spec.lcscClass ?? "",
-    device: spec.name ?? spec.designator,
+    device: spec.device ?? spec.name ?? spec.designator,
     description: "",
     page: spec.page ?? "P1",
     addIntoBom: spec.addIntoBom ?? true,
