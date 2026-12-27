@@ -112,7 +112,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 ### 给非开发者的 Release 压缩包
 
-Release 页面提供的 `jlc-eda-guard-v0.1.0.zip` 内置编译好的 `dist/`，解压后只需要 Node.js 20+，**不需要 `npm install`**：直接双击 `一键体检.cmd`（或运行 `node dist/cli/copilot.js --project <工程.eprj3> --dry-run --no-ai --no-vision`）。如果本机已安装嘉立创 EDA 专业版，工具会自动探测 `lceda-pro.exe`；找不到时请在终端运行 `npm run inspect -- --project <工程>`（或 `node dist/cli/inspect.js --project <工程>`）按提示输入一次路径，或设置 `LCEDA_CLI` / `.env`。
+Release 页面提供的 `jlc-eda-guard-v0.1.1.zip` 内置编译好的 `dist/`，解压后只需要 Node.js 20+，**不需要 `npm install`**：直接双击 `一键体检.cmd`（或运行 `node dist/cli/copilot.js --project <工程.eprj3> --dry-run --no-ai --no-vision`）。如果本机已安装嘉立创 EDA 专业版，工具会自动探测 `lceda-pro.exe`；找不到时请在终端运行 `npm run inspect -- --project <工程>`（或 `node dist/cli/inspect.js --project <工程>`）按提示输入一次路径，或设置 `LCEDA_CLI` / `.env`。
 
 ## 它能做什么
 

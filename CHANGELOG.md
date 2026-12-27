@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.1（2026-12-27）
+
+基础稳定性修复（commit `96da656`），不改变核心规则逻辑：
+
+- 字典默认路径改为基于 `import.meta.url` 定位 `data/jlc-basic-parts.json`，不再依赖 `process.cwd()`，补充临时目录调用测试。
+- CLI 路径校验统一使用 `isExistingFile()`（`statSync(p).isFile()`），拒绝把目录当作 exe 记住或使用。
+- `scripts/one-click-check.ps1` 在 Release（`dist/` 已编译）模式下失败提示改为 `node dist\cli\inspect.js --project <工程>`。
+- `isPublicDirectory()` 增加目标目录自身盘符根检查，覆盖 `D:\`、`E:\` 等非系统盘根目录。
+- `npm run release:pack` 默认每次打包前执行 `npm run build`（仅显式 `--skip-build` 跳过），避免打进旧 `dist/`。
+- `SKILL.md` 的 `probe` 示例补上 `--project`；`eco --apply` 增加与 `copilot` 一致的确认门禁（交互输入 y 或 `--yes`，非交互环境未加 `--yes` 拒绝执行），同步 README 说明。
+- 离线单元测试扩充至 93 个，全部通过。
+
 ## v0.1.0（2026-12-27）
 
 首个公开版本：嘉立创 EDA 专业版 `.eprj3` 审图排雷 + ECO 修复 + BOM 降本。
