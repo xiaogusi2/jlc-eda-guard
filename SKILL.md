@@ -21,14 +21,14 @@ description: 嘉立创 EDA 专业版（EasyEDA Pro / lceda-pro）.eprj3 工程�
 
 ```powershell
 # 环境与 CLI 连通探针
-npm run probe
+npm run probe -- --project "<工程.eprj3>"
 
 # 工程体检（JSON + Markdown；确定性 6 条规则 + BOM + 官方 DRC）
 npm run inspect -- --project "<工程.eprj3>" [--json out.json] [--md out.md] [--out-dir dir] [--no-cache]
 
 # ECO 预览与执行
 npm run eco -- --project "<工程.eprj3>" --dry-run
-npm run eco -- --project "<工程.eprj3>" --apply [--only-bom]
+npm run eco -- --project "<工程.eprj3>" --apply [--only-bom] [--yes]
 # --apply：先备份整个工程目录到 data/backups/ + 改前截图 → 执行补丁 → 改后截图 → 复检 → 对比报告
 
 # 统一入口：中文问题描述 + 工程路径 → 排障结论 + ECO 方案 + 前后对比 + 自包含 report.html

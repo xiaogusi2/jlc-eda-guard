@@ -101,6 +101,25 @@ test("detectCliPath：LCEDA_CLI 显式设置但路径无效时抛 CLI_PATH_INVAL
   });
 });
 
+test("CLI 路径校验：目录不算有效 exe（LCEDA_CLI 与已记住的配置都拒绝目录）", async () => {
+  const root = mkdtempSync(join(tmpdir(), "jlc-detect-dir-"));
+  const dirAsExe = join(root, "lceda-pro.exe");
+  mkdirSync(dirAsExe, { recursive: true });
+  const configPath = join(root, "config.json");
+  writeFileSync(configPath, JSON.stringify({ lcedaCli: dirAsExe }), "utf8");
+  try {
+    await withEnv({ LCEDA_CLI: dirAsExe, JLC_EDA_GUARD_CONFIG: configPath }, () => {
+      assert.equal(readStoredCliPath(), null);
+      assert.throws(
+        () => detectCliPath(),
+        (error: unknown) => error instanceof CliError && error.code === "CLI_PATH_INVALID",
+      );
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("ensureCliPath：有效 LCEDA_CLI 直接返回，不进入交互提问", async () => {
   const root = mkdtempSync(join(tmpdir(), "jlc-detect-ensure-"));
   const exe = join(root, "lceda-pro.exe");

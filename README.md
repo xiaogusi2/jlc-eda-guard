@@ -84,7 +84,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 结果在 `data/tmp/copilot/<工程名>-<时间戳>/` 里，打开 `report.html` 就能看前后对比。
 
-第一次玩建议先把工程文件夹整个复制一份。`--apply` 只有在你加了 `--yes` 或者交互确认之后才会写工程，而且动手前会把整个工程目录备份到 `data/backups/`。
+第一次玩建议先把工程文件夹整个复制一份。`--apply`（`eco` 与 `copilot` 相同）只有在你加了 `--yes` 或者交互确认（输入 y）之后才会写工程，非交互环境下未加 `--yes` 会拒绝执行；动手前会把整个工程目录备份到 `data/backups/`。
 
 ### 遇到问题先看这里
 
@@ -101,7 +101,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 | 看 CLI 通不通 | `npm run probe -- --project <工程>` |
 | 只读体检 | `npm run inspect -- --project <工程> [--json 文件] [--md 文件] [--out-dir 目录] [--no-cache]` |
 | 预览修复 | `npm run eco -- --project <工程> --dry-run [--only-bom]` |
-| 执行修复 | `npm run eco -- --project <工程> --apply [--only-bom]` |
+| 执行修复 | `npm run eco -- --project <工程> --apply [--only-bom] [--yes]` |
 | 体检 + 排障 + 修复 + 报告 | `npm run copilot -- --project <工程> [--desc 问题] [--dry-run\|--apply [--yes]] [--interactive] [--no-ai] [--no-vision] [--out-dir 目录] [--no-cache]` |
 | 只测 AI 审图 | `npm run copilot -- --project <工程> --ai-check --no-cache` |
 | 归档模型测试结果 | `npm run ai:matrix -- --label <模型标签>` |
@@ -147,7 +147,7 @@ Release 页面提供的 `jlc-eda-guard-v0.1.0.zip` 内置编译好的 `dist/`，
 
 ## 跑出来的结果
 
-单元测试 89 个，全过（约 5 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
+单元测试 93 个，全过（约 5 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
 
 | 工程 | 器件数 | 网络数 | 图页 | PCB 器件 | 错误 | 警告 | 提示 | 可执行 ECO | 预计省换料费 | 耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -242,7 +242,7 @@ src/
   report/         markdown.ts compare.ts html.ts
   mcp/            server.ts
 scripts/          benchmark.ts build-protocol-fixture.ts ai-matrix.ts mock-ai-server.ts + 探针脚本
-tests/            helpers.ts ir-postcompute/rules/bom/constraints/apply-backup/cache/zip/llm/ai/mcp/planner/cli/scripts 等测试
+tests/            helpers.ts ir-postcompute/rules/bom/constraints/apply-backup/project-scope/cache/zip/llm/ai/mcp/planner/cli/scripts 等测试
 data/             jlc-basic-parts.json(基础库字典) ai-models.example.json
 docs/             benchmark.md compat.md phase0-baseline.md demo-script.md
 docs/screenshots/ report.html 效果预览图

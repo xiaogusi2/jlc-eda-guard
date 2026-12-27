@@ -57,6 +57,8 @@ function normalizeForCompare(path: string): string {
 /** 盘符根目录、用户主目录、桌面、文档、下载、OneDrive 等公共目录。 */
 export function isPublicDirectory(dir: string): boolean {
   const target = normalizeForCompare(dir);
+  // 目标目录自身所在盘符的根（Windows 下 D:\、E:\ 等非系统盘同样拒绝）。
+  if (target === normalizeForCompare(parse(resolve(dir)).root)) return true;
   const home = resolve(homedir());
   const root = parse(home).root;
   const candidates: string[] = [

@@ -4,7 +4,7 @@
  * 字典是数据，不是逻辑：编号/价格需要与立创商城核对（见文件内 disclaimer 与 verified 标记）。
  */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ComponentIR, ComponentKind } from "../eprj3/types.js";
 import { parseResistance } from "../rules/util.js";
 
@@ -47,7 +47,9 @@ export interface BasicPartDictionary {
 }
 
 export function loadDictionary(path?: string): BasicPartDictionary {
-  const file = path ?? join(process.cwd(), "data", "jlc-basic-parts.json");
+  // 以本模块位置定位仓库根目录（src/bom 与编译后的 dist/bom 到根目录都是 ../../），
+  // 不依赖启动时的工作目录，避免从临时目录或其它目录调用时找不到字典。
+  const file = path ?? fileURLToPath(new URL("../../data/jlc-basic-parts.json", import.meta.url));
   const raw = readFileSync(file, "utf8");
   const parsed = JSON.parse(raw) as BasicPartDictionary;
   if (!Array.isArray(parsed.parts)) throw new Error(`字典格式错误：${file} 缺少 parts 数组`);

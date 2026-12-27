@@ -1,6 +1,9 @@
 /** BOM 字典匹配与价格/换料费估算的单元测试（合成字典 + 仓库真实字典各一组）。 */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { auditBom, bomIssueCount } from "../src/bom/audit.js";
 import {
   findSubstitute,
@@ -135,4 +138,19 @@ test("仓库字典 data/jlc-basic-parts.json：可加载且 5.1k/4.7k/100nF 可�
 
   const c100 = findSubstitute(dict, makeComponent({ designator: "C1", kind: "capacitor", value: "100nF", footprint: "0402" }));
   assert.equal(c100?.part.lcsc, "C307331");
+});
+
+test("loadDictionary 默认路径基于模块位置，不依赖 process.cwd()（从临时目录调用）", () => {
+  const previous = process.cwd();
+  const temp = mkdtempSync(join(tmpdir(), "jlc-dict-cwd-"));
+  try {
+    process.chdir(temp);
+    const dict = loadDictionary();
+    assert.ok(dict.parts.length >= 40);
+    const r51 = findSubstitute(dict, makeComponent({ designator: "R1", kind: "resistor", value: "5.1k", footprint: "0402" }));
+    assert.equal(r51?.part.lcsc, "C25905");
+  } finally {
+    process.chdir(previous);
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

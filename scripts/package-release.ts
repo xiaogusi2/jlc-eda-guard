@@ -1,6 +1,6 @@
 /**
  * 打 Release 压缩包（无需额外依赖）：
- *   npm run build && npm run release:pack
+ *   npm run release:pack（默认每次都会先执行 npm run build，只有显式 --skip-build 才跳过）
  * 产物：dist-release/jlc-eda-guard-v<version>.zip
  * 包内带编译后的 dist/（只需 Node.js 20+ 即可运行一键体检，无需 npm install）。
  */
@@ -17,7 +17,6 @@ const outDir = join(root, "dist-release");
 const outFile = join(outDir, `${pkg.name}-${tag}.zip`);
 
 function runNpmBuild(): void {
-  if (existsSync(join(root, "dist", "cli", "copilot.js"))) return;
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
   const result = spawnSync(npm, ["run", "build"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
   if (result.status !== 0) throw new Error("npm run build 失败，无法打包 Release");
@@ -111,7 +110,8 @@ function buildZip(entries: Array<{ name: string; data: Buffer }>): Buffer {
   return Buffer.concat([...localParts, ...centralParts, eocd]);
 }
 
-runNpmBuild();
+if (!process.argv.slice(2).includes("--skip-build")) runNpmBuild();
+else console.log("已指定 --skip-build，跳过 npm run build（使用现有 dist/）");
 const entries: Array<{ name: string; data: Buffer }> = [];
 
 // 编译后的运行时代码（纯 Node 内置模块，无需依赖）

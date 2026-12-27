@@ -7,7 +7,7 @@
  * - 路径一律用正斜杠；Windows 下不要经过 PowerShell，直接 spawn 并读管道
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve as resolvePath } from "node:path";
 import { TextDecoder } from "node:util";
@@ -60,6 +60,15 @@ const WINDOWS_INSTALL_DIR_NAMES = ["lceda-pro", "easyeda-pro", "JLCEDA Pro", "Ea
 /** 本进程内缓存自动探测结果，避免 ensureCliPath 与 LcedaClient 构造重复扫描注册表/磁盘。 */
 let cachedAutoDetection: CliPathDetection | null = null;
 
+/** CLI 路径必须是实际存在的文件（目录、缺失路径都视为无效）。 */
+function isExistingFile(value: string): boolean {
+  try {
+    return statSync(value).isFile();
+  } catch {
+    return false;
+  }
+}
+
 /** 用户级配置路径：记住用户手动选择过的 lceda-pro.exe（跨仓库、跨终端生效）。 */
 export function getCliConfigPath(): string {
   const override = process.env["JLC_EDA_GUARD_CONFIG"]?.trim();
@@ -76,7 +85,7 @@ export function readStoredCliPath(): string | null {
   try {
     const parsed = JSON.parse(readFileSync(getCliConfigPath(), "utf8")) as { lcedaCli?: unknown };
     const value = typeof parsed.lcedaCli === "string" ? parsed.lcedaCli.trim() : "";
-    return value && existsSync(value) ? value : null;
+    return value && isExistingFile(value) ? value : null;
   } catch {
     return null;
   }
@@ -243,7 +252,7 @@ export function commonCliCandidates(env: NodeJS.ProcessEnv = process.env): strin
 export function detectCliPath(): CliPathDetection | null {
   const fromEnv = process.env["LCEDA_CLI"]?.trim();
   if (fromEnv) {
-    if (existsSync(fromEnv)) return { path: fromEnv, source: "env" };
+    if (isExistingFile(fromEnv)) return { path: fromEnv, source: "env" };
     throw new CliError(
       `LCEDA_CLI 已设置为 "${fromEnv}"，但该路径不存在或不可执行。请修正环境变量 LCEDA_CLI 后再试（不会回退到其他安装路径）。`,
       "CLI_PATH_INVALID",
@@ -253,13 +262,13 @@ export function detectCliPath(): CliPathDetection | null {
 
   const stored = readStoredCliPath();
   if (stored) return { path: stored, source: "config" };
-  if (cachedAutoDetection && existsSync(cachedAutoDetection.path)) return cachedAutoDetection;
+  if (cachedAutoDetection && isExistingFile(cachedAutoDetection.path)) return cachedAutoDetection;
 
   if (process.platform === "win32") {
     const registryText = queryWindowsRegistry();
     if (registryText) {
       for (const candidate of parseRegistryCliCandidates(registryText)) {
-        if (existsSync(candidate)) {
+        if (isExistingFile(candidate)) {
           cachedAutoDetection = { path: candidate, source: "registry" };
           return cachedAutoDetection;
         }
@@ -267,7 +276,7 @@ export function detectCliPath(): CliPathDetection | null {
     }
   }
   for (const candidate of commonCliCandidates()) {
-    if (existsSync(candidate)) {
+    if (isExistingFile(candidate)) {
       cachedAutoDetection = { path: candidate, source: "commonInstall" };
       return cachedAutoDetection;
     }
@@ -298,7 +307,7 @@ export async function ensureCliPath(): Promise<string> {
         const raw = await rl.question("未自动找到嘉立创 EDA 专业版（lceda-pro.exe）。请输入它的完整路径（留空跳过）：");
         const answer = raw.trim().replace(/^["']|["']$/g, "");
         if (!answer) break;
-        if (existsSync(answer)) {
+        if (isExistingFile(answer)) {
           const absolute = resolvePath(answer);
           const configPath = saveStoredCliPath(absolute);
           process.stdout.write(`已记住 CLI 路径：${absolute}\n配置文件：${configPath}\n`);

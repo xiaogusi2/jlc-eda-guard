@@ -102,7 +102,11 @@ if ($exitCode -ne 0) {
   Write-Host ""
   Write-Host "体检没有成功。常见原因："
   Write-Host "  1. 嘉立创 EDA 专业版没有安装，或者工具没自动找到它。"
-  Write-Host "     工具会自动检查注册表和常见安装目录；若提示未找到，请在终端运行 npm run inspect -- --project <你的工程.eprj3> 并按提示输入一次路径（会记住），"
+  if ($useBuilt) {
+    Write-Host "     工具会自动检查注册表和常见安装目录；若提示未找到，请在终端运行 node dist\cli\inspect.js --project <你的工程.eprj3> 并按提示输入一次路径（会记住），"
+  } else {
+    Write-Host "     工具会自动检查注册表和常见安装目录；若提示未找到，请在终端运行 npm run inspect -- --project <你的工程.eprj3> 并按提示输入一次路径（会记住），"
+  }
   Write-Host "     或者在本目录新建 .env 文件，写一行：LCEDA_CLI=你的 lceda-pro.exe 路径"
   Write-Host "  2. 工程文件损坏，或者不是本地的 .eprj3 文件。"
   Write-Host "  3. 工程正被其他程序占用。"
