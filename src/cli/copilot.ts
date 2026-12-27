@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { LcedaClient } from "../eda-bridge/client.js";
+import { ensureCliPath } from "../eda-bridge/cli.js";
 import { loadDotEnv } from "../agent/dotenv.js";
 import { analyzeProject, type AgentCause } from "../agent/explain.js";
 import { resolveAiConfig, type ToolDefinition } from "../agent/llm.js";
@@ -606,6 +607,7 @@ async function main(): Promise<void> {
   }
   const projectPath = resolve(options.project);
   if (!existsSync(projectPath)) throw new Error(`工程文件不存在：${projectPath}`);
+  await ensureCliPath();
 
   const client = new LcedaClient({ workDir: join(process.cwd(), "data", "tmp") });
   const before = await inspectProject(client, projectPath, {

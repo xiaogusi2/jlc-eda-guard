@@ -46,17 +46,21 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   Write-Host "没有找到 Node.js。请先安装 Node.js 20 或更高版本：https://nodejs.org/"
   Pause-Exit 1
 }
-if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
-  Write-Host "没有找到 npm。请重新安装 Node.js（npm 会一起安装）。"
-  Pause-Exit 1
-}
+$builtCli = Join-Path $repoRoot "dist\cli\copilot.js"
+$useBuilt = Test-Path -LiteralPath $builtCli
 
-if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "node_modules\tsx\package.json"))) {
-  Write-Host "这是第一次运行，正在安装依赖（可能需要几分钟）……"
-  & npm.cmd install
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "依赖安装失败。请检查网络后再试。"
+if (-not $useBuilt) {
+  if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    Write-Host "没有找到 npm。请重新安装 Node.js（npm 会一起安装），或下载包含 dist\ 的 Release 压缩包。"
     Pause-Exit 1
+  }
+  if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "node_modules\tsx\package.json"))) {
+    Write-Host "这是第一次运行，正在安装依赖（可能需要几分钟）……"
+    & npm.cmd install
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "依赖安装失败。请检查网络后再试。"
+      Pause-Exit 1
+    }
   }
 }
 
@@ -73,10 +77,18 @@ Write-Host ""
 
 $outputLines = @()
 try {
-  $outputLines = & npm.cmd run copilot -- --project $ProjectPath --dry-run --no-ai --no-vision --out-dir $outDir *>&1 | ForEach-Object {
-    $line = "$_"
-    Write-Host $line
-    $line
+  if ($useBuilt) {
+    $outputLines = & node $builtCli --project $ProjectPath --dry-run --no-ai --no-vision --out-dir $outDir *>&1 | ForEach-Object {
+      $line = "$_"
+      Write-Host $line
+      $line
+    }
+  } else {
+    $outputLines = & npm.cmd run copilot -- --project $ProjectPath --dry-run --no-ai --no-vision --out-dir $outDir *>&1 | ForEach-Object {
+      $line = "$_"
+      Write-Host $line
+      $line
+    }
   }
   $exitCode = $LASTEXITCODE
 } catch {
@@ -89,8 +101,9 @@ $outputLines | Set-Content -LiteralPath $logPath -Encoding UTF8
 if ($exitCode -ne 0) {
   Write-Host ""
   Write-Host "体检没有成功。常见原因："
-  Write-Host "  1. 嘉立创 EDA 专业版没有安装，或者不在默认位置。"
-  Write-Host "     可以在本目录新建 .env 文件，写一行：LCEDA_CLI=你的 lceda-pro.exe 路径"
+  Write-Host "  1. 嘉立创 EDA 专业版没有安装，或者工具没自动找到它。"
+  Write-Host "     工具会自动检查注册表和常见安装目录；若提示未找到，请在终端运行 npm run inspect -- --project <你的工程.eprj3> 并按提示输入一次路径（会记住），"
+  Write-Host "     或者在本目录新建 .env 文件，写一行：LCEDA_CLI=你的 lceda-pro.exe 路径"
   Write-Host "  2. 工程文件损坏，或者不是本地的 .eprj3 文件。"
   Write-Host "  3. 工程正被其他程序占用。"
   Write-Host ""

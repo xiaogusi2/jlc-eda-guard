@@ -16,7 +16,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { callCli, invokeEditor, resolveCliPath, runCli, type DoctorResult, type OpenResult } from "./cli.js";
+import { callCli, ensureCliPath, invokeEditor, runCli, type DoctorResult, type OpenResult } from "./cli.js";
 import { loadDotEnv } from "../agent/dotenv.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -114,7 +114,7 @@ function parseArgs(argv: readonly string[]): { project: string; keepSession: boo
 async function main(): Promise<void> {
   loadDotEnv();
   const { project, keepSession } = parseArgs(process.argv.slice(2));
-  const cliPath = resolveCliPath();
+  const cliPath = await ensureCliPath();
   const projectArg = project.replaceAll("\\", "/");
 
   // 0) CLI 自身是否可执行（--help 头部带产品名与版本）

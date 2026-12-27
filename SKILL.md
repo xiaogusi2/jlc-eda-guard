@@ -14,7 +14,7 @@ description: 嘉立创 EDA 专业版（EasyEDA Pro / lceda-pro）.eprj3 工程�
 ## 前置条件
 
 - Node.js >= 20，仓库内 `npm install`（运行时依赖 `tsx`，开发依赖 `typescript` 与 `@types/node`）。
-- 本机已安装嘉立创 EDA 专业版（v4.1.70+），CLI 默认 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`；可用环境变量 `LCEDA_CLI` 覆盖。
+- 本机已安装嘉立创 EDA 专业版（v4.1.70+）。工具会自动探测 `lceda-pro.exe`：环境变量 `LCEDA_CLI` → 已记住的路径（默认 `%APPDATA%\jlc-eda-guard\config.json`，可用 `JLC_EDA_GUARD_CONFIG` 覆盖）→ Windows 注册表卸载项 / App Paths → 常见安装目录与 `PATH`；交互终端下自动查找失败会提示输入一次并记住。也可用 `.env` 或环境变量 `LCEDA_CLI` 手动覆盖。
 - 工程为本地 `.eprj3` 路径；在线工程标识/URL 暂不支持（需先下载到本地）。
 
 ## CLI 命令

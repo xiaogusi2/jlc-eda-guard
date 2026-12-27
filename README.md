@@ -17,7 +17,7 @@
 
 不想记命令的话，直接双击仓库根目录的 `一键体检.cmd`，在弹出的窗口里选中你的 `.eprj3` 文件；也可以把 `.eprj3` 文件拖到 `一键体检.cmd` 上面。它会自动体检，跑完在浏览器里打开 `report.html`，全程只读，不改工程。
 
-第一次运行会自动安装依赖。如果嘉立创 EDA 不在默认位置，在仓库根目录新建一个 `.env` 文件，写一行 `LCEDA_CLI=你的 lceda-pro.exe 路径` 就行。下面几步是给想用命令行或者想折腾的人看的，平时用双击就够了。
+第一次运行会自动安装依赖。嘉立创 EDA 的 `lceda-pro.exe` 会自动从环境变量 `LCEDA_CLI`、上次记住的路径、Windows 注册表（卸载项 / App Paths）、常见安装目录和 `PATH` 中查找，一般不用手动配置。自动找不到时，在终端运行命令会提示你输入一次完整路径并记住（配置文件默认在 `%APPDATA%\jlc-eda-guard\config.json`）；也可以在仓库根目录新建 `.env`，写一行 `LCEDA_CLI=你的 lceda-pro.exe 路径` 覆盖。下面几步是给想用命令行或者想折腾的人看的，平时用双击就够了。
 
 ### 你需要
 
@@ -25,7 +25,9 @@
 - 嘉立创 EDA 专业版 4.1.70 或更新版本（工具要靠它自带的 `lceda-pro` 命令读写工程）
 - 一个放在本地的 `.eprj3` 工程。在线工程链接不行，先在 EDA 里把它保存到本地
 
-如果 `lceda-pro.exe` 不在默认位置 `E:/CloudDownloads/lceda-pro/lceda-pro.exe`，要告诉工具它在哪：
+工具启动时会按以下顺序自动定位 `lceda-pro.exe`：环境变量 `LCEDA_CLI`（显式设置但路径无效会直接报错，不静默回退）→ 上次记住的路径（可用 `JLC_EDA_GUARD_CONFIG` 指定配置文件；Windows 默认 `%APPDATA%\jlc-eda-guard\config.json`，其他系统默认 `~/.config/jlc-eda-guard/config.json`）→ Windows 注册表卸载项与 App Paths → 常见安装目录与 `PATH`。自动查找失败时，交互终端会提示输入一次完整路径并保存；非交互环境则提示设置 `LCEDA_CLI`。
+
+如果想手动指定，也可以这样覆盖：
 
 ```powershell
 # 换成你电脑上的实际安装位置
@@ -86,7 +88,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 ### 遇到问题先看这里
 
-- **提示找不到 `lceda-pro.exe`**：`E:/CloudDownloads/lceda-pro/lceda-pro.exe` 只是我电脑上的路径，换成你自己的，或者设置 `LCEDA_CLI`。
+- **提示找不到 `lceda-pro.exe`**：工具已自动检查环境变量、已记住路径、注册表和常见安装目录；仍找不到时，在交互终端按提示输入一次完整路径（会保存到配置文件），或者设置环境变量 `LCEDA_CLI`（也可写进 `.env`）。
 - **`spawn ... ENOENT` / CLI 起不来**：确认装了嘉立创 EDA 专业版；路径带空格的话用双引号包起来。
 - **`--project` 报错**：要指向本地的 `.eprj3` 文件（工程文件夹里那个和工程同名的文件），不能是在线链接；路径有中文或空格就用引号。
 - **没配 AI Key 能用吗**：能，默认就是本地模式；AI 是可选的，配置方法见 `.env.example`。
@@ -106,6 +108,11 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 | 批量测试 | `npm run benchmark`（需要自己准备 `_test/real-boards/`） |
 | 启动 MCP 服务 | `npm run mcp` |
 | 生成故障样本 | `npm run fixtures:inject`（需要自己准备 `_test/` 样本） |
+| 打 Release 压缩包 | `npm run release:pack`（产物在 `dist-release/`，需先 `npm run build`） |
+
+### 给非开发者的 Release 压缩包
+
+Release 页面提供的 `jlc-eda-guard-v0.1.0.zip` 内置编译好的 `dist/`，解压后只需要 Node.js 20+，**不需要 `npm install`**：直接双击 `一键体检.cmd`（或运行 `node dist/cli/copilot.js --project <工程.eprj3> --dry-run --no-ai --no-vision`）。如果本机已安装嘉立创 EDA 专业版，工具会自动探测 `lceda-pro.exe`；找不到时请在终端运行 `npm run inspect -- --project <工程>`（或 `node dist/cli/inspect.js --project <工程>`）按提示输入一次路径，或设置 `LCEDA_CLI` / `.env`。
 
 ## 它能做什么
 
@@ -140,7 +147,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 ## 跑出来的结果
 
-单元测试 83 个，全过（约 0.75 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
+单元测试 89 个，全过（约 5 秒，不需要 EDA）。批量测试用了 9 个工程，其中 7 块是真实开源板，结果如下（完整数据在 [`docs/benchmark.md`](docs/benchmark.md)）：
 
 | 工程 | 器件数 | 网络数 | 图页 | PCB 器件 | 错误 | 警告 | 提示 | 可执行 ECO | 预计省换料费 | 耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -163,7 +170,7 @@ npm run copilot -- --project "C:\path\to\你的工程.eprj3" --desc "自动修�
 
 这里要说明一下：表里的“错误/警告”是**工具规则和官方 DRC 的检查结果**，不是给开源板打“质量差”的标签，更不等于板子不能工作。开源也不等于零缺陷——公开的是设计文件，不代表设计文件里没有遗留的 DRC、没同步的网表或没清掉的警告。按这次跑出来的结果，梁山派那 18 个“错误”里是 2 个 I2C 上拉启发式检查（可能由屏模块侧提供上拉）、1 个原理图/PCB 网表不一致、15 个官方 DRC 间距检查，都是需要人工核对的项，不是“开源板有问题”的定论。
 
-AI 部分目前只用本地 mock 做过端到端测试（33.7 秒），还没接真实模型，所以兼容性目前是“待实测”，记录在 [`docs/compat.md`](docs/compat.md)。
+AI 部分目前只用本地 mock 做过端到端测试（33.7 秒）；真实多模型矩阵待填入 `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` 后运行 `npm run ai:matrix` 归档，记录在 [`docs/compat.md`](docs/compat.md)。
 
 ## 更多用法
 
@@ -235,12 +242,12 @@ src/
   report/         markdown.ts compare.ts html.ts
   mcp/            server.ts
 scripts/          benchmark.ts build-protocol-fixture.ts ai-matrix.ts mock-ai-server.ts + 探针脚本
-tests/            helpers.ts ir-postcompute.test.ts rules.test.ts bom.test.ts constraints.test.ts
+tests/            helpers.ts ir-postcompute/rules/bom/constraints/apply-backup/cache/zip/llm/ai/mcp/planner/cli/scripts 等测试
 data/             jlc-basic-parts.json(基础库字典) ai-models.example.json
 docs/             benchmark.md compat.md phase0-baseline.md demo-script.md
 docs/screenshots/ report.html 效果预览图
 _test/            本地样本工程（不入库，见 _test/README.md）
-SKILL.md  README.md  LICENSE(MIT)  .env.example  package.json  tsconfig.json
+SKILL.md  README.md  LICENSE(MIT)  CHANGELOG.md  .env.example  package.json  tsconfig.json
 ```
 
 ## 开发
@@ -251,6 +258,7 @@ npm run typecheck          # src 类型检查
 npm run typecheck:tests    # tests 类型检查
 npm test                   # 跑单元测试
 npm run benchmark          # 批量测试，生成 docs/benchmark.md（需准备 _test/real-boards/）
+npm run release:pack       # 生成 dist-release/jlc-eda-guard-v<version>.zip（先 npm run build）
 ```
 
 ## 目前还不支持 / 需要注意
@@ -259,7 +267,7 @@ npm run benchmark          # 批量测试，生成 docs/benchmark.md（需准备
 - 自动修复只改原理图。PCB 只有在修复前本来就与原理图一致时才会自动同步，不一致时会跳过并提醒你手动更新。PCB 自动重排/布线没做（PCB 源编辑 API 官方还标着 alpha）。
 - BOM 字典 46 条都通过官方接口核验过（`verified=true`），但接口不返回价格，字典里的价格和换料费都是参考估算，下单前请去立创商城看实时价。
 - 只支持本地 `.eprj3`，在线工程链接会被拒绝。`.eprj3` 是文件夹结构，备份和移动要整个目录一起；Windows 路径含空格/中文时请始终用引号包裹传给 `--project`。
-- 读写工程必须本机装了嘉立创 EDA 专业版；不过纯规则、BOM 和单元测试不依赖 EDA。`LCEDA_CLI` 若显式设置但路径无效会直接报错，不会静默回退。
+- 读写工程必须本机装了嘉立创 EDA 专业版；不过纯规则、BOM 和单元测试不依赖 EDA。CLI 路径会自动探测（`LCEDA_CLI` → 已记住路径 → Windows 注册表 → 常见安装目录 / `PATH`），交互终端下自动探测失败可输入一次并记住；`LCEDA_CLI` 若显式设置但路径无效会直接报错，不会静默回退。
 - 多图页工程：`getPngFile` 返回 ZIP 时只支持标准 ZIP（store/deflate），**不支持 ZIP64 与加密包**；解压有 50MB 上限（防 ZIP 炸弹），越界/超限/声明大小不符会报错而不是静默截断。自动解出所有图页，封面取第一页；PDF、Gerber 等制造数据导出还没做。
 - 真实 AI 模型兼容性还没实测，目前只有本地 mock；`--interactive` 的 Tool Calling 需要手动运行。`AI_API_KEY` 等只从进程环境变量和本地 `.env` 读取，`.env` 已被 `.gitignore` 忽略。
 - MCP 写入门禁默认关闭；`apply_eco` 需要服务端 `JLC_EDA_ALLOW_APPLY=1`（或 `--allow-apply`）加客户端 `confirm: true` 双闸门。宽范围备份（多 `.eprj3` / 超预算目录）在 MCP 中只能由服务端 `JLC_EDA_ALLOW_WIDE_BACKUP=1`（或 `--allow-wide-backup`）开启，客户端无法自报。
