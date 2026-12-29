@@ -41,6 +41,11 @@ test("字典工具：封装归一化、电容值解析", () => {
   assert.equal(normalizePackage("0603"), "0603");
   assert.equal(normalizePackage("SOD-123"), "SOD-123");
   assert.equal(normalizePackage("smd_1206"), "1206");
+  assert.equal(normalizePackage("SMD3225-4P"), "SMD3225");
+  assert.equal(normalizePackage("SMD3215-2P"), "SMD3215");
+  assert.equal(normalizePackage("HC-49S-SMD"), "HC-49S");
+  assert.equal(normalizePackage("SOT-223"), "SOT-223");
+  assert.equal(normalizePackage("TO-252"), "TO-252");
   assert.equal(normalizePackage("CustomPkg"), "CUSTOMPKG");
 
   assert.ok(Math.abs((parseCapacitance("100nF") ?? 0) - 1e-7) < 1e-15);
@@ -138,6 +143,17 @@ test("仓库字典 data/jlc-basic-parts.json：可加载且 5.1k/4.7k/100nF 可�
 
   const c100 = findSubstitute(dict, makeComponent({ designator: "C1", kind: "capacitor", value: "100nF", footprint: "0402" }));
   assert.equal(c100?.part.lcsc, "C307331");
+});
+
+test("仓库字典已扩充到 150~300 条，全部经过官方核验且编号唯一", () => {
+  const dict = loadDictionary();
+  assert.ok(dict.parts.length >= 150 && dict.parts.length <= 300, `当前 ${dict.parts.length} 条`);
+  assert.ok(dict.parts.every((p) => p.verified === true), "存在未核验条目");
+  assert.equal(new Set(dict.parts.map((p) => p.lcsc.toUpperCase())).size, dict.parts.length, "存在重复立创编号");
+  assert.ok(dict.parts.some((p) => p.kind === "resistor" && p.package === "1206"));
+  assert.ok(dict.parts.some((p) => p.kind === "capacitor" && p.package === "0805"));
+  assert.ok(dict.parts.some((p) => p.kind === "other"), "应包含 MOS/晶振等非阻容器件");
+  assert.ok(dict.parts.some((p) => p.kind === "inductor"), "应包含磁珠/电感");
 });
 
 test("loadDictionary 默认路径基于模块位置，不依赖 process.cwd()（从临时目录调用）", () => {

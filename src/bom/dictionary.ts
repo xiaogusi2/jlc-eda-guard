@@ -60,7 +60,10 @@ export function loadDictionary(path?: string): BasicPartDictionary {
 export function normalizePackage(footprint: string): string {
   const upper = footprint.toUpperCase();
   // 允许 "R0402" / "C0603" 这类前缀写法：不能依赖 \b（R 与 0 之间无词边界）
-  const match = /(0201|0402|0603|0805|1206|1210|SOT-23|SOT-223|SOT-89|SOD-123|SMA|SMB|SMC)/.exec(upper);
+  const match =
+    /(0201|0402|0603|0805|1206|1210|SMD(?:1612|2016|2520|3215|3225|5032|7050)|HC-?49S|SOT-23|SOT-223|SOT-89|SOD-123|SOD-323|SOD-523|SMA|SMB|SMC|TO-252|TO-220|TO-263|SOP-8|ESOP-8|DIP-8|SOT-323|SOT-523|SOT-363)/.exec(
+      upper,
+    );
   return match?.[1] ?? footprint.trim().toUpperCase();
 }
 

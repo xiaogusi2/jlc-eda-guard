@@ -434,7 +434,7 @@ function inferKind(designator: string, device: string, footprint: string): Compo
   const haystack = `${device} ${footprint}`.toLowerCase();
   if (prefix === "R") return "resistor";
   if (prefix === "C") return "capacitor";
-  if (prefix === "L") return "inductor";
+  if (prefix === "L" || prefix === "FB") return "inductor";
   if (prefix === "D" || prefix === "LED" || prefix === "ZD") return "diode";
   if (prefix === "U" || prefix === "IC") return "ic";
   if (/^(P|J|CN|CON|DC|USB|XH|PH)\d*$/.test(prefix)) return "connector";

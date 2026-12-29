@@ -113,7 +113,7 @@ MCP 客户端配置示例（把 cwd 指向本仓库根目录即可）：
 
 1. **ProjectIR 提取**（`src/eprj3/`）：官方网表 + BOM + 画布遍历 + 官方 sch_Drc/pcb_Drc + PCB 焊盘坐标（mil→mm），一次性单会话提取并缓存。
 2. **6 条确定性规则**（`src/rules/`）：Type-C CC1/CC2 独立 5.1kΩ 下拉；I2C SDA/SCL 上拉；UART 同向命名交叉；单端/孤立网络 + 阻容缺值；IC 电源引脚最近去耦电容 > 8mm；官方 DRC 聚合（含 PCB No Connection 定位到焊盘/网络/坐标）。
-3. **BOM 审计与基础库平替**（`src/bom/` + `data/jlc-basic-parts.json`）：46 条常用基础库字典（0402/0603/0805 阻容、LED、稳压、二极管；全部 46/46 已通过官方客户端 `LIB_Device.getByLcscIds` 逐颗核验并标记 `verified=true`，`aliases` 支持型号/颜色匹配）；抓缺立创编号、缺参数值、扩展/未知库；按同封装 + 同电气规格推荐基础库料号；换料费口径见报告（默认 ¥3.00/颗唯一扩展物料/单，可在字典 assumptions 中调整）。
+3. **BOM 审计与基础库平替**（`src/bom/` + `data/jlc-basic-parts.json`）：218 条常用基础库字典（覆盖 0402/0603/0805/1206 阻容、常用 MOS/BJT、ESD/TVS、二极管、LED、晶振、磁珠/电感、稳压；全部 218/218 已通过官方客户端 `LIB_Device.getByLcscIds` 逐颗核验并标记 `verified=true`，`aliases` 支持型号/颜色匹配）；抓缺立创编号、缺参数值、扩展/未知库；按同封装 + 同电气规格推荐基础库料号；换料费口径见报告（默认 ¥3.00/颗唯一扩展物料/单，可在字典 assumptions 中调整）。
 4. **安全 ECO**（`src/eco/`）：修改前整目录备份 + PNG 截图；dry-run 预览；批量补值/写立创编号；补 Type-C CC 下拉与 I2C 上拉（真实 API 增器件、布线，布局自动避让文字/器件/图框/二维码）；`--apply` 后自动复检 + 前后对比 + HTML；PCB 与原理图原本不一致时跳过自动 `importChanges` 并在报告标注待手动同步。
 5. **排障 + AI Agent**（`src/agent/`）：无 Key 时确定性排障（中文问题描述 → 根因/影响位号网络/ECO 可自动修复性/建议命令）；配置 `AI_BASE_URL/AI_API_KEY/AI_MODEL` 后追加 OpenAI 兼容语义审图、Tool Calling 闭环与 after.png 视觉复核，失败优雅降级。
 6. **统一入口**：`npm run copilot` 打包 JSON + Markdown + 自包含单文件 `report.html`（内嵌前后截图 base64，无外部 CDN）；`npm run mcp` 暴露业务级 MCP 工具；根目录 `SKILL.md` 供宿主技能挂接。

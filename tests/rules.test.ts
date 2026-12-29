@@ -235,14 +235,50 @@ test("规则 5（去耦距离）：>8mm 报距离超限，≤8mm 放行，同网
   // U1.1 VCC → 最近 C1 5mm，放行；U2.1 VCC → 最近 C1 距离 √(5²+50²)≈50.25mm，报警
   const far = findings.filter((f) => /去耦电容过远/.test(f.title));
   assert.equal(far.length, 1);
-  assert.match(far[0]?.title ?? "", /U2\.1/);
   assert.equal(far[0]?.severity, "warn");
-  const evidence = far[0]?.evidence as { distanceMm?: number; thresholdMm?: number };
+  assert.deepEqual(far[0]?.refs.pins, ["U2.1"]);
+  assert.match(far[0]?.title ?? "", /U2/);
+  assert.match(far[0]?.message ?? "", /U2 有 1 个 VCC 电源脚距最近电容 C1 超 8 mm/);
+  const evidence = far[0]?.evidence as { distanceMm?: number; thresholdMm?: number; padCount?: number };
   assert.ok((evidence.distanceMm ?? 0) > 8);
   assert.equal(evidence.thresholdMm, 8);
+  assert.equal(evidence.padCount, 1);
   // U1.3 VDD → C2 距离 5mm，放行；U1.2 GND 不是电源网络，不检查
-  assert.ok(!findings.some((f) => /U1\.3/.test(f.title)));
+  assert.ok(!findings.some((f) => f.code === "DECOUPLING_DISTANCE" && f.refs.pins.includes("U1.3")));
   assert.ok(!findings.some((f) => /GND/.test(f.title)));
+});
+
+test("规则 5（去耦距离）：同一 IC 同一电源网络的多个电源脚合并为 1 条警告", () => {
+  const ir = makeIR({
+    components: [
+      makeComponent({ designator: "U4", kind: "ic" }),
+      makeComponent({ designator: "C1", kind: "capacitor", value: "100nF" }),
+    ],
+    nets: [],
+    pcb: [
+      makePcbComponent("U4", [
+        makePad("u4v1", "1", 10, 0, "3.3V"),
+        makePad("u4v2", "2", 20, 0, "3.3V"),
+        makePad("u4v3", "3", 30, 0, "3.3V"),
+        makePad("u4v4", "4", 40, 0, "3.3V"),
+        makePad("u4v5", "5", 51.68, 0, "3.3V"),
+        makePad("u4g", "6", 0, 50, "GND"),
+      ]),
+      makePcbComponent("C1", [
+        makePad("c1v", "1", 0, 0, "3.3V"),
+        makePad("c1g", "2", 0, 2, "GND"),
+      ]),
+    ],
+  });
+  const findings = decouplingRule.run(ir);
+  const far = findings.filter((f) => /去耦电容过远/.test(f.title));
+  assert.equal(far.length, 1);
+  assert.match(far[0]?.message ?? "", /U4 有 5 个 3\.3V 电源脚距最近电容 C1 超 8 mm，最远 51\.68 mm/);
+  assert.deepEqual(far[0]?.refs.pins, ["U4.1", "U4.2", "U4.3", "U4.4", "U4.5"]);
+  const evidence = far[0]?.evidence as { padCount?: number; maxDistanceMm?: number; thresholdMm?: number };
+  assert.equal(evidence.padCount, 5);
+  assert.equal(evidence.maxDistanceMm, 51.68);
+  assert.equal(evidence.thresholdMm, 8);
 });
 
 test("规则 5（去耦距离）：同网络完全没有电容时报缺失", () => {

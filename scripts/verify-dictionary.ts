@@ -49,13 +49,30 @@ const codes = dict.parts.map((p) => p.lcsc);
 
 const client = new LcedaClient({ workDir: resolve("data/tmp") });
 const project = resolve("_test/demo/示例工程_快速入门.eprj3");
+// 接口单次查询数量有限（210 条时最后一条会查无），分批核验
 const items = await client.withSession(project, async (session) => {
-  // 冷启动即可用，不依赖系统库列表就绪
-  return await client.invoke<OfficialDevice[]>(session, `
-const res = await eda.lib_Device.getByLcscIds(${JSON.stringify(codes)}, undefined, true);
+  const all: OfficialDevice[] = [];
+  for (let i = 0; i < codes.length; i += 60) {
+    const chunk = codes.slice(i, i + 60);
+    // 冷启动即可用，不依赖系统库列表就绪
+    const part = await client.invoke<OfficialDevice[]>(session, `
+const res = await eda.lib_Device.getByLcscIds(${JSON.stringify(chunk)}, undefined, false);
 return res;
 `, { tag: "verify-dict", timeoutMs: 180000 });
-}, { timeoutMs: 240000 });
+    all.push(...part);
+    // 官方接口大批量查询偶发漏返回 1 条，对缺失编号单条重查
+    const gotCodes = new Set(part.map((d) => String(d.otherProperty?.["Supplier Part"] ?? "").toUpperCase()));
+    for (const code of chunk) {
+      if (gotCodes.has(code.toUpperCase())) continue;
+      const one = await client.invoke<OfficialDevice[]>(session, `
+const res = await eda.lib_Device.getByLcscIds(${JSON.stringify([code])}, undefined, false);
+return res;
+`, { tag: "verify-dict-one", timeoutMs: 60000 });
+      all.push(...one);
+    }
+  }
+  return all;
+}, { timeoutMs: 600000 });
 if (!Array.isArray(items)) throw new Error("getByLcscIds 返回不是数组：" + JSON.stringify(items).slice(0, 300));
 
 const byCode = new Map<string, OfficialDevice[]>();

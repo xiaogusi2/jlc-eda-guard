@@ -1,5 +1,11 @@
 # Changelog
 
+## 未发布（基于 v1.0.0）
+
+- **去耦警告聚合**（`src/rules/decoupling.ts`）：同一 IC 同一电源网络的多个电源脚不再各报一条，合并为 1 条 `DECOUPLING_DISTANCE` 警告；消息保留引脚清单、最近电容与最远距离，`evidence` 提供完整 pad 级明细。
+- **基础库字典扩充到 218 条**（`data/jlc-basic-parts.json`）：覆盖 0402/0603/0805/1206 阻容（值域显著扩展）、常用 MOS/BJT、ESD/TVS、二极管、LED、晶振、磁珠/电感、稳压等；全部经官方客户端 `LIB_Device.getByLcscIds` 逐颗核验 `verified=true`（`scripts/expand-dictionary.ts` 生成、`scripts/verify-dictionary.ts` 复核；大批量查询偶发漏返回时单条重查）。`src/bom/dictionary.ts` 补充 SMD3225/SMD3215/SMD5032/HC-49S、SOD-323/123、SOT-89/223、TO-252 等封装归一化，`src/eprj3/ir-extractor.ts` 将 FB 磁珠归类为 inductor。
+- **验证**：离线单元测试 98 个全过；9 工程 benchmark 重新生成 `docs/benchmark.md`：271.3 s、33 错误 / 94 警告 / 2 提示 / 361 条可执行 ECO、预计省换料费 ¥204.00（发布时 275.1 s、33 / 121 / 2 / 334 / ¥129；警告 -27 来自去耦聚合，ECO +27 来自字典扩充）。官方 DRC 原生报警仍全部如实保留。
+
 ## v1.0.0（2026-12-27）
 
 首个 1.0 正式版：修正真实开源板压测暴露的 3 类规则误报，重跑 9 工程 benchmark；不隐藏任何真实官方 DRC 报错。
