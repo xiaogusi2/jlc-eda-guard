@@ -4,7 +4,8 @@
 
 - **去耦警告聚合**（`src/rules/decoupling.ts`）：同一 IC 同一电源网络的多个电源脚不再各报一条，合并为 1 条 `DECOUPLING_DISTANCE` 警告；消息保留引脚清单、最近电容与最远距离，`evidence` 提供完整 pad 级明细。
 - **基础库字典扩充到 218 条**（`data/jlc-basic-parts.json`）：覆盖 0402/0603/0805/1206 阻容（值域显著扩展）、常用 MOS/BJT、ESD/TVS、二极管、LED、晶振、磁珠/电感、稳压等；全部经官方客户端 `LIB_Device.getByLcscIds` 逐颗核验 `verified=true`（`scripts/expand-dictionary.ts` 生成、`scripts/verify-dictionary.ts` 复核；大批量查询偶发漏返回时单条重查）。`src/bom/dictionary.ts` 补充 SMD3225/SMD3215/SMD5032/HC-49S、SOD-323/123、SOT-89/223、TO-252 等封装归一化，`src/eprj3/ir-extractor.ts` 将 FB 磁珠归类为 inductor。
-- **验证**：离线单元测试 98 个全过；9 工程 benchmark 重新生成 `docs/benchmark.md`：271.3 s、33 错误 / 94 警告 / 2 提示 / 361 条可执行 ECO、预计省换料费 ¥204.00（发布时 275.1 s、33 / 121 / 2 / 334 / ¥129；警告 -27 来自去耦聚合，ECO +27 来自字典扩充）。官方 DRC 原生报警仍全部如实保留。
+- **确定性排障摘要口径**（`src/agent/explain.ts`）：规则问题数与 BOM 单件建议数分开统计，不再把几百条 BOM 单件建议混进“根因/问题共 N 条”；例如输出“相关规则问题 X 条，BOM 单件建议 Y 条，见下方列表”。
+- **验证**：离线单元测试 100 个全过；9 工程 benchmark 重新生成 `docs/benchmark.md`：271.3 s、33 错误 / 94 警告 / 2 提示 / 361 条可执行 ECO、预计省换料费 ¥204.00（发布时 275.1 s、33 / 121 / 2 / 334 / ¥129；警告 -27 来自去耦聚合，ECO +27 来自字典扩充）。官方 DRC 原生报警仍全部如实保留。README 实测表新增「结论」「自定义规则错」列，预览图更新为当前 `STM32H743IIT6开发板`（0 错误 / 8 警告 / 99 ECO / ¥48.00）。
 
 ## v1.0.0（2026-12-27）
 

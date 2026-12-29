@@ -193,7 +193,7 @@ export function analyzeProject(input: AgentInput): AgentConsultation {
   const topics = TOPIC_KEYWORDS.filter((t) => t.pattern.test(question)).map((t) => t.topic);
   const wantAll = topics.length === 0;
 
-  const allCauses: AgentCause[] = [];
+  const ruleCauses: AgentCause[] = [];
   for (const finding of input.run.findings) {
     const topic = RULE_TOPICS[finding.ruleId] ?? "other";
     if (!wantAll) {
@@ -204,7 +204,7 @@ export function analyzeProject(input: AgentInput): AgentConsultation {
       if (!relevant) continue;
     }
     const autoFix = patchMatchesFinding(input.plan, finding);
-    allCauses.push({
+    ruleCauses.push({
       title: `[${finding.severity}] ${finding.title}`,
       severity: finding.severity,
       detail: finding.message,
@@ -214,9 +214,11 @@ export function analyzeProject(input: AgentInput): AgentConsultation {
       manualAdvice: autoFix.length > 0 ? "" : manualAdviceFor(finding),
     });
   }
-  if (wantAll || topics.includes("bom") || topics.includes("errors") || topics.includes("warn")) {
-    allCauses.push(...bomCauses(input.bom, input.plan));
-  }
+  const bomCauseList =
+    wantAll || topics.includes("bom") || topics.includes("errors") || topics.includes("warn")
+      ? bomCauses(input.bom, input.plan)
+      : [];
+  const allCauses: AgentCause[] = [...ruleCauses, ...bomCauseList];
 
   const allFindings = input.run.findings;
   const autoFixable = allFindings.filter((f) => patchMatchesFinding(input.plan, f).length > 0).length;
@@ -239,7 +241,9 @@ export function analyzeProject(input: AgentInput): AgentConsultation {
   if (allCauses.length === 0) {
     lines.push(question ? `针对问题「${question}」没有匹配到相关问题，可去掉关键词或以空问题查看全面解读。` : "未发现任何问题。");
   } else if (!wantAll) {
-    lines.push(`与问题「${question}」相关的根因/问题共 ${String(allCauses.length)} 条，见下方列表。`);
+    lines.push(
+      `与问题「${question}」相关规则问题 ${String(ruleCauses.length)} 条，BOM 单件建议 ${String(bomCauseList.length)} 条，见下方列表。`,
+    );
   }
   if (input.plan && input.plan.patches.length > 0) {
     lines.push(`已生成 ${String(input.plan.patches.length)} 个 ECO 自动修复补丁（先 --dry-run 预览，确认后 --apply 执行并自动备份）。`);
