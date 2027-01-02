@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "model": "qwen3-vl-plus",
+  "summary": "该图为原理图设计流程说明文档，非实际原理图；右侧为示例原理图片段（含‘方波产生电路’和‘正弦波转换电路’），整体版面基本清晰，但存在局部可读性问题。",
+  "issues": [
+    {
+      "severity": "warn",
+      "description": "右侧‘方波产生电路’中，STM32F103C8T6芯片引脚标签（如PB0、PB1等）密集排列，部分标签与引脚线重叠或间距过小，影响辨识；尤其PB0–PB7区域文字较挤。",
+      "location": "右侧中部，STM32芯片右侧引脚区域"
+    },
+    {
+      "severity": "warn",
+      "description": "USB接口J1（USB3.1 TYPE-C16P）的引脚标注（如CC1、CC2、SBU1、SBU2）与器件本体部分重叠，且部分引脚号（如A5/A6）字体偏小，易误读。",
+      "location": "右侧中部偏左，J1连接器附近"
+    },
+    {
+      "severity": "info",
+      "description": "‘电源输入’与‘输出接口’框内为空白占位符，无具体电路，属设计阶段正常状态，非可读性问题。",
+      "location": "右上区域"
+    },
+    {
+      "severity": "warn",
+      "description": "右下‘正弦波转换电路’区域为空白，但上方‘方波产生电路’的绿色边框延伸至此，视觉上造成区块边界模糊；建议明确分隔或留白更充分。",
+      "location": "右下区域"
+    },
+    {
+      "severity": "info",
+      "description": "左侧文字说明区排版规整，标题与条目清晰，无压字或遮挡问题。",
+      "location": "左侧文本区"
+    }
+  ],
+  "images": [
+    "data/tmp/ai-check/示例工程_快速入门-before.png"
+  ],
+  "degraded": false
+}

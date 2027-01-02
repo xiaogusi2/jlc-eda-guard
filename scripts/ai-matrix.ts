@@ -14,7 +14,8 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDotEnv } from "../src/agent/dotenv.js";
 
@@ -58,7 +59,7 @@ interface MatrixRecord {
   note: string;
 }
 
-function parseArgs(argv: string[]): { project: string; label: string; models: string; records: string; compat: string; note: string; help: boolean } {
+function parseArgs(argv: string[]): { project: string; label: string; models: string; records: string; compat: string; note: string; help: boolean; publish: boolean; renderOnly: boolean } {
   const out = {
     project: "_test/protocol-fixture/示例工程_快速入门.eprj3",
     label: "",
@@ -67,6 +68,8 @@ function parseArgs(argv: string[]): { project: string; label: string; models: st
     compat: "docs/compat.md",
     note: "",
     help: false,
+    publish: false,
+    renderOnly: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     switch (argv[i]) {
@@ -92,6 +95,12 @@ function parseArgs(argv: string[]): { project: string; label: string; models: st
       case "-h":
         out.help = true;
         break;
+      case "--publish":
+        out.publish = true;
+        break;
+      case "--render-only":
+        out.renderOnly = true;
+        break;
       default:
         break;
     }
@@ -113,6 +122,59 @@ function hostOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** 把仓库内路径转成相对仓库根目录的 POSIX 路径，供归档记录/文档展示。 */
+function repoRelative(target: string): string {
+  return relative(REPO_ROOT, resolve(REPO_ROOT, target)).replace(/\\/g, "/");
+}
+
+/** docs/compat.md 在 docs/ 目录下，证据链接必须相对 docs/ 计算。 */
+function docLink(target: string): string {
+  return relative(resolve(REPO_ROOT, "docs"), resolve(REPO_ROOT, target)).replace(/\\/g, "/");
+}
+
+/** 从证据文本中移除本机仓库/用户主目录的绝对路径，避免提交时泄露用户名。 */
+function sanitizeEvidence(text: string): string {
+  const repoWin = REPO_ROOT;
+  const repoWinSlash = `${REPO_ROOT}\\`;
+  const repoPosix = `${REPO_ROOT.replace(/\\/g, "/")}/`;
+  const homeWin = homedir();
+  const homeWinSlash = `${homedir()}\\`;
+  const homePosix = `${homedir().replace(/\\/g, "/")}/`;
+  let out = text;
+  for (const variant of [repoWinSlash, repoWin, repoPosix, homeWinSlash, homeWin, homePosix]) {
+    if (!variant) continue;
+    out = out.split(variant).join("");
+    const escaped = variant.replace(/\\/g, "\\\\");
+    out = out.split(escaped).join("");
+  }
+  return out;
+}
+
+/** 把一次运行的最小证据复制到可提交的 docs/ai-matrix/<label>/（并清理绝对路径）。 */
+function publishEvidence(label: string, sourceDir: string): { archive: string; html: string } {
+  const folder = `docs/ai-matrix/${slug(label)}`;
+  const destDir = resolve(REPO_ROOT, folder);
+  mkdirSync(destDir, { recursive: true });
+  for (const name of ["ai-review.json", "ai-vision.json", "report.html"]) {
+    const source = join(sourceDir, name);
+    if (existsSync(source)) writeFileSync(join(destDir, name), sanitizeEvidence(readFileSync(source, "utf8")), "utf8");
+  }
+  const html = join(destDir, "report.html");
+  return { archive: folder, html: existsSync(html) ? `${folder}/report.html` : "" };
+}
+
+/** 解析某条记录当前应展示的证据路径：优先已发布的 docs/ai-matrix 证据，否则回退到仓库相对路径。 */
+function evidenceOf(record: MatrixRecord): { archive: string; html: string; target: string } {
+  const publishedFolder = `docs/ai-matrix/${slug(record.label)}`;
+  const publishedHtml = join(REPO_ROOT, publishedFolder, "report.html");
+  if (existsSync(publishedHtml)) {
+    return { archive: publishedFolder, html: `${publishedFolder}/report.html`, target: `${publishedFolder}/report.html` };
+  }
+  const archive = repoRelative(record.archive);
+  const html = record.html ? repoRelative(record.html) : "";
+  return { archive, html, target: html || archive };
 }
 
 function readJson<T>(path: string): T | null {
@@ -194,7 +256,7 @@ function renderCompat(records: MatrixRecord[], generatedAt: string): string {
   lines.push(`- 生成时间：${generatedAt}`);
   lines.push(`- 记录数：${String(sorted.length)}（全部通过 ${String(passed)} / 部分通过 ${String(partial)} / 失败 ${String(failed)}）`);
   lines.push("- 测试入口：`npx tsx scripts/ai-matrix.ts`（对每个模型运行 `copilot --ai-check`，只读、不修改工程）");
-  lines.push("- 归档：`data/ai-matrix/records.json`（机器可读）+ `data/tmp/ai-matrix/<label>/`（ai-review.json / ai-vision.json / report.html）");
+  lines.push("- 归档：`data/ai-matrix/records.json`（机器可读）+ `data/tmp/ai-matrix/<label>/`（本地运行产物）；加 `--publish` 时另存可提交证据到 `docs/ai-matrix/<label>/`（ai-review.json / ai-vision.json / report.html）");
   lines.push("");
   lines.push("> 说明：这里只登记**真实跑过**的模型记录，不把未实测的型号写成通过。本地 mock 仅用于验证链路，已明确标注，不代表任何真实模型兼容性。核心确定性能力（规则 / BOM / ECO / 报告）不依赖任何 AI，未配置密钥时自动走纯本地模式。");
   lines.push("");
@@ -211,8 +273,11 @@ function renderCompat(records: MatrixRecord[], generatedAt: string): string {
           : `✅ ${String(r.vision.issueCount)} 条版面问题`
         : `❌ ${mdCell(r.vision.error || "失败")}`;
       const label = r.note ? `${r.label}（${r.note}）` : r.label;
+      const evidence = evidenceOf(r);
+      const evidenceTarget = evidence.target;
+      const evidenceLabel = evidence.html ? "report.html" : mdCell(evidence.archive, 40);
       lines.push(
-        `| ${mdCell(label)} | ${mdCell(r.baseUrl, 40)} | ${mdCell(r.model, 32)} | ${sem} | ${vis} | ${r.status} | ${r.durationSec.toFixed(1)} s | [${mdCell(r.archive, 40)}](${r.archive.replace(/\\/g, "/")}) |`,
+        `| ${mdCell(label)} | ${mdCell(r.baseUrl, 40)} | ${mdCell(r.model, 32)} | ${sem} | ${vis} | ${r.status} | ${r.durationSec.toFixed(1)} s | [${evidenceLabel}](${docLink(evidenceTarget)}) |`,
       );
     }
     lines.push("");
@@ -226,7 +291,8 @@ function renderCompat(records: MatrixRecord[], generatedAt: string): string {
       lines.push(`- 语义审图：${r.semantic.ok ? `通过，summary = ${mdCell(r.semantic.summary, 160)}${r.semantic.parseError ? `（${r.semantic.parseError}）` : ""}` : `失败：${mdCell(r.semantic.error, 200)}`}`);
       lines.push(`- 视觉复核：${r.vision.ok ? `通过${r.vision.degraded ? "（降级）" : ""}，summary = ${mdCell(r.vision.summary, 160)}` : `失败：${mdCell(r.vision.error, 200)}`}`);
       if (r.note) lines.push(`- 备注：${r.note}`);
-      lines.push(`- 证据目录：\`${r.archive}\` · report.html：${r.html ? `\`${r.html}\`` : "（未生成）"}`);
+      const evidence = evidenceOf(r);
+      lines.push(`- 证据目录：\`${evidence.archive}\` · report.html：${evidence.html ? `\`${evidence.html}\`` : "（未生成）"}`);
       lines.push("");
     }
   } else {
@@ -240,8 +306,10 @@ function renderCompat(records: MatrixRecord[], generatedAt: string): string {
   lines.push("单模型（推荐先手工填 `.env`：`AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL`，参考 `.env.example`）：");
   lines.push("");
   lines.push("```powershell");
-  lines.push("npm run ai:matrix -- --project \"_test/protocol-fixture/示例工程_快速入门.eprj3\" --label \"deepseek-chat\"");
+  lines.push("npm run ai:matrix -- --project \"_test/protocol-fixture/示例工程_快速入门.eprj3\" --label \"qwen3-vl-plus\" --publish");
   lines.push("```");
+  lines.push("");
+  lines.push("加 `--publish` 会把 `ai-review.json` / `ai-vision.json` / `report.html` 复制到 `docs/ai-matrix/<label>/`，供评委直接打开；提交前请确认报告里不含敏感工程数据。");
   lines.push("");
   lines.push("多模型批量（每个模型用自己的密钥环境变量，示例见 `data/ai-models.example.json`）：");
   lines.push("");
@@ -255,7 +323,7 @@ function renderCompat(records: MatrixRecord[], generatedAt: string): string {
   lines.push("| 厂商/网关 | 示例 AI_BASE_URL | 示例模型 | 状态 |");
   lines.push("| --- | --- | --- | --- |");
   lines.push("| DeepSeek | https://api.deepseek.com | deepseek-chat | 待实测（文本；视觉需换多模态模型） |");
-  lines.push("| 阿里云百炼 | https://dashscope.aliyuncs.com/compatible-mode/v1 | qwen-plus / qwen-vl-max | 待实测 |");
+  lines.push("| 阿里云百炼 | https://dashscope.aliyuncs.com/compatible-mode/v1 | qwen3-vl-plus | qwen3-vl-plus（多模态） | 已实测 |");
   lines.push("| 智谱 | https://open.bigmodel.cn/api/paas/v4 | glm-4-plus / glm-4v-plus | 待实测 |");
   lines.push("| OpenAI | https://api.openai.com/v1 | gpt-4o-mini | 待实测 |");
   lines.push("| 任意 OpenAI 兼容网关/本地模型 | 按网关地址 | 按模型名 | 待实测 |");
@@ -277,11 +345,34 @@ function main(): void {
   if (args.help) {
     process.stdout.write(
       [
-        "用法：npx tsx scripts/ai-matrix.ts [--project <工程.eprj3>] [--label <标签>] [--models <文件>] [--records <file>] [--compat <md>] [--note <备注>]",
+        "用法：npx tsx scripts/ai-matrix.ts [--project <工程.eprj3>] [--label <标签>] [--models <文件>] [--records <file>] [--compat <md>] [--note <备注>] [--publish] [--render-only]",
         "  不传 --models 时使用环境变量 AI_BASE_URL / AI_API_KEY / AI_MODEL（或 .env）跑单个模型。",
+        "  --publish 额外把清理过绝对路径的最小证据（ai-review.json / ai-vision.json / report.html）发布到 docs/ai-matrix/<label>/。",
+        "  --render-only 不调用模型，只用已有 records.json 重新渲染 docs/compat.md（可配合 --publish 补发证据）。",
         "--ai-check 只读，不会修改工程。",
       ].join("\n") + "\n",
     );
+    return;
+  }
+  const recordsPath = resolve(REPO_ROOT, args.records);
+  const compatPath = resolve(REPO_ROOT, args.compat);
+  mkdirSync(dirname(recordsPath), { recursive: true });
+  mkdirSync(dirname(compatPath), { recursive: true });
+  if (args.renderOnly) {
+    const existingRecords = readJson<MatrixRecord[]>(recordsPath) ?? [];
+    if (args.publish) {
+      for (const record of existingRecords) {
+        const direct = resolve(REPO_ROOT, record.archive);
+        const localFallback = resolve(REPO_ROOT, "data/tmp/ai-matrix", slug(record.label));
+        const sourceDir = existsSync(join(direct, "report.html")) ? direct : localFallback;
+        if (existsSync(sourceDir)) {
+          const published = publishEvidence(record.label, sourceDir);
+          process.stdout.write(`[ai-matrix] 已发布证据「${record.label}」→ ${published.archive}\n`);
+        }
+      }
+    }
+    writeFileSync(compatPath, renderCompat(existingRecords, new Date().toISOString()), "utf8");
+    process.stdout.write(`[ai-matrix] 已重新渲染兼容矩阵：${compatPath}（记录 ${String(existingRecords.length)} 条）\n`);
     return;
   }
   const projectPath = resolve(REPO_ROOT, args.project);
@@ -298,10 +389,6 @@ function main(): void {
         },
       ];
 
-  const recordsPath = resolve(REPO_ROOT, args.records);
-  const compatPath = resolve(REPO_ROOT, args.compat);
-  mkdirSync(dirname(recordsPath), { recursive: true });
-  mkdirSync(dirname(compatPath), { recursive: true });
   const existing = readJson<MatrixRecord[]>(recordsPath) ?? [];
   const records = new Map(existing.map((r) => [r.label, r]));
 
@@ -343,6 +430,7 @@ function main(): void {
     const exitCode = result.status ?? -1;
     const semantic = summarizeSemantic(entry.model, join(archiveDir, "ai-review.json"));
     const vision = summarizeVision(entry.model, join(archiveDir, "ai-vision.json"));
+    const published = args.publish ? publishEvidence(label, archiveDir) : null;
     const record: MatrixRecord = {
       label,
       baseUrl: entry.baseUrl,
@@ -353,10 +441,10 @@ function main(): void {
       status: statusOf(semantic, vision, exitCode),
       semantic,
       vision,
-      archive: archiveDir,
-      html: existsSync(join(archiveDir, "report.html")) ? join(archiveDir, "report.html") : "",
-      log: logPath,
-      project: projectPath,
+      archive: published ? published.archive : repoRelative(archiveDir),
+      html: published ? published.html : existsSync(join(archiveDir, "report.html")) ? repoRelative(join(archiveDir, "report.html")) : "",
+      log: repoRelative(logPath),
+      project: repoRelative(projectPath),
       note: args.note || entry.note || "",
     };
     records.set(label, record);

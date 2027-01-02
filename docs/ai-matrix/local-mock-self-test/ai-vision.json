@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "model": "mock-vl",
+  "summary": "mock 视觉复核：版面整体可读（本地 mock 自动生成，仅验证链路）",
+  "issues": [
+    {
+      "severity": "info",
+      "description": "mock 版面提示：无真实模型判断",
+      "location": "左上/右下（mock）"
+    }
+  ],
+  "images": [
+    "data/tmp/ai-check/示例工程_快速入门-before.png"
+  ],
+  "degraded": false
+}

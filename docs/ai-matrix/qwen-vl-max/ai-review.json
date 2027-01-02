@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "AI 接口 HTTP 404：{\"error\":{\"message\":\"Model not exist.\",\"id\":\"0160eded-b555-9167-972d-f34e719f5350\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\"}}"
+}

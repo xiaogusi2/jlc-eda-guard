@@ -178,7 +178,7 @@ Release 页面提供的 `jlc-eda-guard-v1.0.0.zip` 内置编译好的 `dist/`，
 
 v1.0.0 修正了 3 类规则误报，同时不隐藏任何真实官方 DRC 报错：① `+3.3V` / `3.3V` / `1.8V` / `2.5V` / `3.0V` / `1.2V` / `24V` / `48V` 等电源写法现在都能被识别（同时避免把 `V1`、`5V_FLAG_ERR` 当电源）；② 直接连接内置 Rd 下拉 / PD 协议芯片（CH224K、FUSB302、STUSB4500、IP2721、LDR6023、TPS6598*、CYPD* 等）的 CC 网络降级为提示（`CC_PD_IC_INTEGRATED`），不再自动补多余下拉；③ `LCD_*` / `OLED_*` / `TFT_*` / `DISP_*` / `SPI_*` 等疑似屏幕/外接模块 I2C 总线降级为警告，不再自动补上拉；标准 `I2C_SDA` / `I2C1_SCL` / `SCL` / `SDA` 仍保持严格检查。后续又把同一 IC 同一电源网络的多条去耦警告聚合为 1 条、并把基础库字典从 46 条扩充到 218 条：与 v1.0.0 发布时（33 错误 / 121 警告 / 334 ECO / ¥129）相比，当前为 33 错误 / 94 警告 / 361 条可执行 ECO、预计省 ¥204（警告 -27 来自去耦聚合，ECO +27 来自更多扩展物料可平替）；所有真实官方 DRC 报错仍然如实保留。
 
-AI 部分目前只用本地 mock 做过端到端测试（33.7 秒）；真实多模型矩阵待填入 `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` 后运行 `npm run ai:matrix` 归档，记录在 [`docs/compat.md`](docs/compat.md)。
+AI 部分已完成真实多模态模型联调：**qwen3-vl-plus（阿里云百炼多模态）** 通过 `npm run ai:matrix` 实测，语义审图返回 5 条风险、视觉复核返回 5 条版面问题，`ai-review.json` / `ai-vision.json` 均正常落盘并渲染进报告；多模型矩阵与可点击证据见 [`docs/compat.md`](docs/compat.md)（证据归档在 `docs/ai-matrix/`，链接均为相对路径）。另有本地 mock 链路自测与其他模型失败记录，未实测型号不写成通过。
 
 ## 更多用法
 
@@ -277,5 +277,5 @@ npm run release:pack       # 生成 dist-release/jlc-eda-guard-v<version>.zip（
 - 只支持本地 `.eprj3`，在线工程链接会被拒绝。`.eprj3` 是文件夹结构，备份和移动要整个目录一起；Windows 路径含空格/中文时请始终用引号包裹传给 `--project`。
 - 读写工程必须本机装了嘉立创 EDA 专业版；不过纯规则、BOM 和单元测试不依赖 EDA。CLI 路径会自动探测（`LCEDA_CLI` → 已记住路径 → Windows 注册表 → 常见安装目录 / `PATH`），交互终端下自动探测失败可输入一次并记住；`LCEDA_CLI` 若显式设置但路径无效会直接报错，不会静默回退。
 - 多图页工程：`getPngFile` 返回 ZIP 时只支持标准 ZIP（store/deflate），**不支持 ZIP64 与加密包**；解压有 50MB 上限（防 ZIP 炸弹），越界/超限/声明大小不符会报错而不是静默截断。自动解出所有图页，封面取第一页；PDF、Gerber 等制造数据导出还没做。
-- 真实 AI 模型兼容性还没实测，目前只有本地 mock；`--interactive` 的 Tool Calling 需要手动运行。`AI_API_KEY` 等只从进程环境变量和本地 `.env` 读取，`.env` 已被 `.gitignore` 忽略。
+- 真实 AI 多模型兼容性目前只实测通过 qwen3-vl-plus（阿里云百炼多模态），其他候选模型待测；本地 mock 只用于链路自测。`--interactive` 的 Tool Calling 需要手动运行验证。`AI_API_KEY` 等只从进程环境变量和本地 `.env` 读取，`.env` 已被 `.gitignore` 忽略。
 - MCP 写入门禁默认关闭；`apply_eco` 需要服务端 `JLC_EDA_ALLOW_APPLY=1`（或 `--allow-apply`）加客户端 `confirm: true` 双闸门。宽范围备份（多 `.eprj3` / 超预算目录）在 MCP 中只能由服务端 `JLC_EDA_ALLOW_WIDE_BACKUP=1`（或 `--allow-wide-backup`）开启，客户端无法自报。

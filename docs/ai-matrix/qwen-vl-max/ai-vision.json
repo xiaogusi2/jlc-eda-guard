@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "视觉复核失败（模型可能不支持多模态）：AI 接口 HTTP 404：{\"error\":{\"message\":\"Model not exist.\",\"id\":\"e0dc3373-cb44-96c3-839a-79e48ac6747b\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\"}}"
+}

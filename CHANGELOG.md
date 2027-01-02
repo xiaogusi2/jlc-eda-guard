@@ -5,6 +5,7 @@
 - **去耦警告聚合**（`src/rules/decoupling.ts`）：同一 IC 同一电源网络的多个电源脚不再各报一条，合并为 1 条 `DECOUPLING_DISTANCE` 警告；消息保留引脚清单、最近电容与最远距离，`evidence` 提供完整 pad 级明细。
 - **基础库字典扩充到 218 条**（`data/jlc-basic-parts.json`）：覆盖 0402/0603/0805/1206 阻容（值域显著扩展）、常用 MOS/BJT、ESD/TVS、二极管、LED、晶振、磁珠/电感、稳压等；全部经官方客户端 `LIB_Device.getByLcscIds` 逐颗核验 `verified=true`（`scripts/expand-dictionary.ts` 生成、`scripts/verify-dictionary.ts` 复核；大批量查询偶发漏返回时单条重查）。`src/bom/dictionary.ts` 补充 SMD3225/SMD3215/SMD5032/HC-49S、SOD-323/123、SOT-89/223、TO-252 等封装归一化，`src/eprj3/ir-extractor.ts` 将 FB 磁珠归类为 inductor。
 - **确定性排障摘要口径**（`src/agent/explain.ts`）：规则问题数与 BOM 单件建议数分开统计，不再把几百条 BOM 单件建议混进“根因/问题共 N 条”；例如输出“相关规则问题 X 条，BOM 单件建议 Y 条，见下方列表”。
+- **真实多模态 AI 联调通过**：`qwen3-vl-plus`（阿里云百炼多模态）实测通过语义审图（5 条风险）与视觉复核（5 条版面问题），证据见 `docs/compat.md`；`scripts/ai-matrix.ts` 新增 `--publish` / `--render-only`，可把清理过本机绝对路径的最小证据发布到 `docs/ai-matrix/<label>/`，矩阵中的证据链接改为相对路径。
 - **验证**：离线单元测试 100 个全过；9 工程 benchmark 重新生成 `docs/benchmark.md`：271.3 s、33 错误 / 94 警告 / 2 提示 / 361 条可执行 ECO、预计省换料费 ¥204.00（发布时 275.1 s、33 / 121 / 2 / 334 / ¥129；警告 -27 来自去耦聚合，ECO +27 来自字典扩充）。官方 DRC 原生报警仍全部如实保留。README 实测表新增「结论」「自定义规则错」列，预览图更新为当前 `STM32H743IIT6开发板`（0 错误 / 8 警告 / 99 ECO / ¥48.00）。
 
 ## v1.0.0（2026-12-27）
@@ -27,7 +28,7 @@
 ### 诚实边界
 
 - **官方 DRC 原生报警不隐藏**：如梁山派 16 个 `NATIVE_DRC` error、stm32h563 1 个 `NATIVE_DRC` error、项目神器 1 个原有 `NATIVE_DRC` 警告 + 28 个去耦距离警告等，报告如实输出，需结合原理图/PCB 人工复核。
-- **AI 真实密钥待配置**：当前仅完成本地 mock 端到端验证；真实多模型矩阵需填入 `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` 后运行 `npm run ai:matrix` 归档，详见 `docs/compat.md`。
+- **AI 真实多模态已联调通过**：v1.0.0 发布时仅完成本地 mock 端到端验证；之后 `qwen3-vl-plus`（阿里云百炼多模态）通过 `npm run ai:matrix` 实测，语义审图与视觉复核均通过（5 条风险 / 5 条版面问题），记录与证据见 `docs/compat.md`；其他模型仍需填入密钥后运行 `npm run ai:matrix` 实测，未测型号不写成通过。
 - 电源/CC/I2C 规则仍是启发式检查，不能替代官方 DRC 与人工设计复核。
 
 ## v0.1.1（2026-12-27）
@@ -72,7 +73,7 @@
 ### 已知限制
 
 - 规则为启发式，不是完备形式验证；自动修复只改原理图，PCB 仅在与原理图原本一致时才自动同步（PCB 源编辑 API 官方仍为 alpha）。
-- AI 真实多模型矩阵需要自行填入密钥后运行 `npm run ai:matrix`（仓库只公开本地 mock 实测记录）；`--interactive` Tool Calling 需手动验证。
+- AI 真实多模型矩阵需要自行填入密钥后运行 `npm run ai:matrix`（v0.1.0 发布时只公开本地 mock 记录；目前 `qwen3-vl-plus` 已实测通过，见 `docs/compat.md`）；`--interactive` Tool Calling 仍需手动验证。
 - BOM 价格为参考估算（官方接口不返回价格），下单前请以立创商城实时价为准。
 - 仅支持本地 `.eprj3`；不支持在线工程链接、BOM 排版导出、PDF/Gerber 导出、ZIP64/加密 ZIP。
 - 备份与完整流程面向 Windows 10/11 验证；其他平台主要保证纯规则/BOM/测试可运行。
